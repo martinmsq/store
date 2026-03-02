@@ -9,7 +9,9 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "users")
-@Data
+@Getter
+@Setter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class User {
@@ -22,6 +24,10 @@ public class User {
     @NotBlank
     @Column(nullable = false)
     private String username;
+
+    @NotBlank
+    @Column(nullable = false)
+    private String email;
 
     @NotBlank
     @Column(nullable = false)
