@@ -1,6 +1,7 @@
 package com.martinmsq.store.models;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -26,6 +27,7 @@ public class User {
     private String username;
 
     @NotBlank
+    @Email
     @Column(nullable = false)
     private String email;
 
