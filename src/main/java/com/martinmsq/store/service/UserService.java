@@ -4,6 +4,7 @@ import com.martinmsq.store.DTO.*;
 import com.martinmsq.store.models.Role;
 import com.martinmsq.store.models.User;
 import com.martinmsq.store.repo.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,9 +14,11 @@ import java.util.UUID;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     //USER SERVICES
@@ -54,7 +57,7 @@ public class UserService {
         newUser.setId(null);
         newUser.setUsername(user.getUsername());
         newUser.setEmail(user.getEmail());
-        newUser.setPassword(user.getPassword());
+        newUser.setPassword(passwordEncoder.encode(user.getPassword()));
         newUser.setRole(Role.USER);
         newUser.setEnabled(true);
         userRepository.save(newUser);
@@ -72,7 +75,7 @@ public class UserService {
 
     public void updateUserPasswordService(UUID id, UserPasswordDTO newPassword) {
         User existingUser = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
-        existingUser.setPassword(newPassword.getPassword());
+        existingUser.setPassword(passwordEncoder.encode(newPassword.getPassword()));
         userRepository.save(existingUser);
     }
 
@@ -111,7 +114,7 @@ public class UserService {
         User existingUser = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
         existingUser.setUsername(user.getUsername());
         existingUser.setEmail(user.getEmail());
-        existingUser.setPassword(user.getPassword());
+        existingUser.setPassword(passwordEncoder.encode(user.getPassword()));
         existingUser.setRole(Role.valueOf(user.getRole()));
         existingUser.setEnabled(user.getEnabled());
         userRepository.save(existingUser);
