@@ -30,5 +30,9 @@ public class OrderItem {
 
     @NotNull
     @Column(nullable = false)
+    private Integer quantity;
+
+    @NotNull
+    @Column(nullable = false)
     private BigDecimal purchaseAtPrice;
 }

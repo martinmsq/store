@@ -32,6 +32,10 @@ public class Product {
     @Column(nullable = false)
     private BigDecimal price;
 
+    @Embedded
+    private Dimensions dimensions;
+
+    private Integer stock;
     private String thumbnailUrl;
     private String fileUrl;
     private Long fileSize;
