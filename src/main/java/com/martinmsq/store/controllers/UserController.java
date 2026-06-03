@@ -83,8 +83,16 @@ public class UserController {
     }
 
     @GetMapping("/admin/users/enabled/{enabled}")
-    public ResponseEntity<List<UserAdminDTO>> getUsersByEnabledController(@PathVariable Boolean enabled) {
-        List<UserAdminDTO> user = userService.getUsersByEnabledService(enabled);
+    public ResponseEntity<Page<UserAdminDTO>> getUsersByEnabledController(
+            @PathVariable Boolean enabled,
+            @RequestParam(defaultValue = "0")
+            @Min(value = 0, message = "The page number cannot be less than zero.")
+            int page,
+            @RequestParam(defaultValue = "5")
+            @Min(value = 1, message = "The page size must be at least 1.")
+            @Max(value = 50, message = "The maximum allowed page size is 50.")
+            int size) {
+        Page<UserAdminDTO> user = userService.getUsersByEnabledService(enabled, page, size);
         return ResponseEntity.status(HttpStatus.OK).body(user);
     }
 

@@ -32,31 +32,39 @@ public class UserService {
         this.cartRepository = cartRepository;
     }
 
-    //USER SERVICES
-
-    public UserDTO getUserByIdService(UUID id) {
-        User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
-        return  new UserDTO(
-                user.getUsername(),
-                user.getEmail()
-        );
-    }
-
-    public UserDTO getUserByUsernameService(String username) {
-        User user = userRepository.findByUsername(username).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+    private UserDTO convertToDTO(User user) {
         return new UserDTO(
                 user.getUsername(),
                 user.getEmail()
         );
     }
 
+    private UserAdminDTO convertToAdminDTO(User user) {
+        return new UserAdminDTO(
+                user.getUsername(),
+                user.getEmail(),
+                user.getPassword(),
+                user.getRole().name(),
+                user.getEnabled()
+        );
+    }
+
+    //USER SERVICES
+
+    public UserDTO getUserByIdService(UUID id) {
+        User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        return  convertToDTO(user);
+    }
+
+    public UserDTO getUserByUsernameService(String username) {
+        User user = userRepository.findByUsername(username).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        return convertToDTO(user);
+    }
+
     public Page<UserDTO> getAllUsersService(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<User> usersPage = userRepository.findAll(pageable);
-        return usersPage.map(user -> new UserDTO(
-                user.getUsername(),
-                user.getEmail()
-        ));
+        return usersPage.map(this::convertToDTO);
     }
 
     @Transactional
@@ -81,15 +89,12 @@ public class UserService {
         cart.setLastUpdated(LocalDateTime.now());
         cartRepository.save(cart);
 
-        return new UserDTO(
-                savedUser.getUsername(),
-                savedUser.getEmail()
-        );
+        return convertToDTO(savedUser);
     }
 
     public void updateUserEmailService(UUID id, UserEmailDTO newEmail) {
         User existingUser = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
-        if(userRepository.existsByEmail(existingUser.getEmail())) {
+        if(!existingUser.getEmail().equals(newEmail.getEmail()) && userRepository.existsByEmail(newEmail.getEmail())) {
             throw new AlreadyExistsRequestException("Email already exists.");
         }
         existingUser.setEmail(newEmail.getEmail());
@@ -115,26 +120,13 @@ public class UserService {
 
     public UserAdminDTO getUserByIdAdminService(UUID id) {
         User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
-        return new UserAdminDTO(
-            user.getUsername(),
-                user.getEmail(),
-                user.getPassword(),
-                user.getRole().name(),
-                user.getEnabled()
-        );
+        return convertToAdminDTO(user);
     }
-
-    public List<UserAdminDTO> getUsersByEnabledService(Boolean enabled) {
-        List<User> users = userRepository.findByEnabled(enabled);
-        return users.stream()
-                .map(user -> new UserAdminDTO(
-                        user.getUsername(),
-                        user.getEmail(),
-                        user.getPassword(),
-                        user.getRole().name(),
-                        user.getEnabled()
-                ))
-                .toList();
+    
+    public Page<UserAdminDTO> getUsersByEnabledService(Boolean enabled, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<User> usersPage = userRepository.findByEnabled(enabled, pageable);
+        return usersPage.map(this::convertToAdminDTO);
     }
 
     @Transactional
