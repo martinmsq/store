@@ -12,7 +12,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class UserDTO {
     @NotBlank
-    @Size(min = 4, max = 20, message = "The username must be between 4 and 20 characters long.")
     private String username;
 
     @Email
