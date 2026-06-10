@@ -2,8 +2,13 @@ package com.martinmsq.store.service;
 
 import com.martinmsq.store.DTO.CategoryDTO;
 import com.martinmsq.store.DTO.ProductDTO;
+import com.martinmsq.store.exceptions.ResourceNotFoundException;
+import com.martinmsq.store.models.Category;
 import com.martinmsq.store.models.Product;
 import com.martinmsq.store.repo.ProductRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -20,11 +25,15 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
+    private CategoryDTO convertToCategoryDTO(Category category) {
+        return new CategoryDTO(category.getId(), category.getName());
+    }
+
     private ProductDTO convertToDTO(Product product) {
         List<CategoryDTO> categoryDTOs = null;
         if (product.getCategories() != null) {
             categoryDTOs = product.getCategories().stream()
-                    .map(c -> new CategoryDTO(c.getId(), c.getName()))
+                    .map(this::convertToCategoryDTO)
                     .collect(Collectors.toList());
         }
         return new ProductDTO(
@@ -48,7 +57,7 @@ public class ProductService {
 
     public ProductDTO getProductByIdService(UUID id) {
         Product product = productRepository.findByIdAndEnabledTrue(id)
-                .orElseThrow(() -> new RuntimeException("Product not found or not enabled"));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found or not enabled"));
         return convertToDTO(product);
     }
 
@@ -57,36 +66,42 @@ public class ProductService {
                 .stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
-    public List<ProductDTO> getAllProductsEnabledService() {
-        return productRepository.findByEnabled(true)
-                .stream().map(this::convertToDTO).collect(Collectors.toList());
+    public Page<ProductDTO> getAllProductsEnabledService(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Product> productsPage = productRepository.findByEnabled(true, pageable);
+        return productsPage.map(this::convertToDTO);
     }
 
-    public List<ProductDTO> getProductsByCategoryIdService(UUID categoryId) {
-        return productRepository.findByCategories_IdAndEnabledTrue(categoryId)
-                .stream().map(this::convertToDTO).collect(Collectors.toList());
+    public Page<ProductDTO> getProductsByCategoryIdService(UUID categoryId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Product> productsPage = productRepository.findByCategories_IdAndEnabledTrue(categoryId, pageable);
+        return productsPage.map(this::convertToDTO);
     }
 
-    public List<ProductDTO> getProductsByPriceLessThanOrEqualService(BigDecimal price) {
-        return productRepository.findByPriceLessThanEqualAndEnabledTrue(price)
-                .stream().map(this::convertToDTO).collect(Collectors.toList());
+    public Page<ProductDTO> getProductsByPriceLessThanOrEqualService(BigDecimal price, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Product> productsPage = productRepository.findByPriceLessThanEqualAndEnabledTrue(price, pageable);
+        return productsPage.map(this::convertToDTO);
     }
 
-    public List<ProductDTO> getProductsByPriceAndCategoryService(BigDecimal price, UUID categoryId) {
-        return productRepository.findByPriceLessThanEqualAndCategories_IdAndEnabledTrue(price, categoryId)
-                .stream().map(this::convertToDTO).collect(Collectors.toList());
+    public Page<ProductDTO> getProductsByPriceAndCategoryService(BigDecimal price, UUID categoryId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Product> productsPage = productRepository.findByPriceLessThanEqualAndCategories_IdAndEnabledTrue(price, categoryId, pageable);
+        return productsPage.map(this::convertToDTO);
     }
 
     // ADMIN SERVICES
 
-    public List<ProductDTO> getAllProductsAdminService() {
-        return productRepository.findAll()
-                .stream().map(this::convertToDTO).collect(Collectors.toList());
+    public Page<ProductDTO> getAllProductsAdminService(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Product> productsPage = productRepository.findAll(pageable);
+        return productsPage.map(this::convertToDTO);
     }
 
-    public List<ProductDTO> getProductsByEnabledAdminService(Boolean enabled) {
-        return productRepository.findByEnabled(enabled)
-                .stream().map(this::convertToDTO).collect(Collectors.toList());
+    public Page<ProductDTO> getProductsByEnabledAdminService(Boolean enabled, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Product> productsPage = productRepository.findByEnabled(enabled, pageable);
+        return productsPage.map(this::convertToDTO);
     }
 
     public ProductDTO createProductAdminService(Product product) {
@@ -96,11 +111,17 @@ public class ProductService {
     }
 
     public void updateProductAdminService(UUID id, Product product) {
+        if (product.getId() != null && !id.equals(product.getId())) {
+            throw new IllegalArgumentException("The path ID does not match the product ID in the request body");
+        }
         Product existingProduct = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+
         existingProduct.setTitle(product.getTitle());
         existingProduct.setDescription(product.getDescription());
         existingProduct.setPrice(product.getPrice());
+        existingProduct.setDimensions(product.getDimensions());
+        existingProduct.setStock(product.getStock());
         existingProduct.setThumbnailUrl(product.getThumbnailUrl());
         existingProduct.setFileUrl(product.getFileUrl());
         existingProduct.setFileSize(product.getFileSize());
@@ -108,12 +129,13 @@ public class ProductService {
         existingProduct.setCreatedAt(product.getCreatedAt());
         existingProduct.setEnabled(product.getEnabled());
         existingProduct.setCategories(product.getCategories());
+
         productRepository.save(existingProduct);
     }
 
     public void deleteProductAdminService(UUID id) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
         productRepository.delete(product);
     }
 }
