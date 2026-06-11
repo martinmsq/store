@@ -5,6 +5,7 @@ import com.martinmsq.store.DTO.ProductDTO;
 import com.martinmsq.store.exceptions.ResourceNotFoundException;
 import com.martinmsq.store.models.Category;
 import com.martinmsq.store.models.Product;
+import com.martinmsq.store.repo.CategoryRepository;
 import com.martinmsq.store.repo.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,9 +21,11 @@ import java.util.stream.Collectors;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
 
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
         this.productRepository = productRepository;
+        this.categoryRepository = categoryRepository;
     }
 
     private CategoryDTO convertToCategoryDTO(Category category) {
@@ -37,7 +40,6 @@ public class ProductService {
                     .collect(Collectors.toList());
         }
         return new ProductDTO(
-                product.getId(),
                 product.getTitle(),
                 product.getDescription(),
                 product.getPrice(),
@@ -51,6 +53,41 @@ public class ProductService {
                 product.getEnabled(),
                 categoryDTOs
         );
+    }
+
+    private Category convertToCategory(CategoryDTO categoryDTO) {
+        Category category = new Category();
+        category.setId(categoryDTO.getId());
+        return category;
+    }
+
+    private Product convertToProduct(ProductDTO productDTO, Product product) {
+        product.setTitle(productDTO.getTitle());
+        product.setDescription(productDTO.getDescription());
+        product.setPrice(productDTO.getPrice());
+        product.setDimensions(productDTO.getDimensions());
+        product.setStock(productDTO.getStock());
+        product.setThumbnailUrl(productDTO.getThumbnailUrl());
+        product.setFileUrl(productDTO.getFileUrl());
+        product.setFileSize(productDTO.getFileSize());
+        product.setFormat(productDTO.getFormat());
+        product.setCreatedAt(productDTO.getCreatedAt());
+        product.setEnabled(productDTO.getEnabled());
+        if (productDTO.getCategories() != null && !productDTO.getCategories().isEmpty()) {
+            boolean allCategoriesExist = productDTO.getCategories().stream()
+                    .allMatch(cat -> categoryRepository.existsById(cat.getId()));
+            if (allCategoriesExist) {
+                List<Category> categories = productDTO.getCategories().stream()
+                        .map(this::convertToCategory).collect(Collectors.toList());
+                product.setCategories(categories);
+            } else {
+                throw new ResourceNotFoundException("One or more categories not found");
+            }
+        }else {
+            throw new ResourceNotFoundException("One or more categories not found");
+        }
+
+        return product;
     }
 
     //USER SERVICES
@@ -104,33 +141,18 @@ public class ProductService {
         return productsPage.map(this::convertToDTO);
     }
 
-    public ProductDTO createProductAdminService(Product product) {
-        product.setId(null);
-        Product savedProduct = productRepository.save(product);
-        return convertToDTO(savedProduct);
+    public ProductDTO createProductAdminService(ProductDTO productDTO) {
+        Product newProduct = convertToProduct(productDTO, new Product());
+        productRepository.save(newProduct);
+        return productDTO;
     }
 
-    public void updateProductAdminService(UUID id, Product product) {
-        if (product.getId() != null && !id.equals(product.getId())) {
-            throw new IllegalArgumentException("The path ID does not match the product ID in the request body");
-        }
+    public void updateProductAdminService(UUID id, ProductDTO productDTO) {
         Product existingProduct = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
-        existingProduct.setTitle(product.getTitle());
-        existingProduct.setDescription(product.getDescription());
-        existingProduct.setPrice(product.getPrice());
-        existingProduct.setDimensions(product.getDimensions());
-        existingProduct.setStock(product.getStock());
-        existingProduct.setThumbnailUrl(product.getThumbnailUrl());
-        existingProduct.setFileUrl(product.getFileUrl());
-        existingProduct.setFileSize(product.getFileSize());
-        existingProduct.setFormat(product.getFormat());
-        existingProduct.setCreatedAt(product.getCreatedAt());
-        existingProduct.setEnabled(product.getEnabled());
-        existingProduct.setCategories(product.getCategories());
-
-        productRepository.save(existingProduct);
+        Product newProduct = convertToProduct(productDTO, existingProduct);
+        productRepository.save(newProduct);
     }
 
     public void deleteProductAdminService(UUID id) {

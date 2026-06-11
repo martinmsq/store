@@ -39,12 +39,12 @@ public class CartService {
                     .collect(Collectors.toList());
         }
         return new ProductDTO(
-                product.getId(), product.getTitle(),
-                product.getDescription(), product.getPrice(),
-                product.getDimensions(), product.getStock(),
-                product.getThumbnailUrl(), product.getFileUrl(),
-                product.getFileSize(), product.getFormat(),
-                product.getCreatedAt(), product.getEnabled(),
+                product.getTitle(), product.getDescription(),
+                product.getPrice(), product.getDimensions(),
+                product.getStock(), product.getThumbnailUrl(),
+                product.getFileUrl(), product.getFileSize(),
+                product.getFormat(), product.getCreatedAt(),
+                product.getEnabled(),
                 categoryDTOs
         );
     }

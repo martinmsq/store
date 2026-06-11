@@ -20,9 +20,6 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProductDTO {
-    @Id
-    private UUID id;
-
     @NotBlank
     private String title;
 

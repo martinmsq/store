@@ -125,13 +125,13 @@ public class ProductController {
     }
 
     @PostMapping("/admin/products/create")
-    public ResponseEntity<ProductDTO> createProductAdminController(@Valid @RequestBody Product product) {
+    public ResponseEntity<ProductDTO> createProductAdminController(@Valid @RequestBody ProductDTO product) {
         ProductDTO createdProduct = productService.createProductAdminService(product);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdProduct);
     }
 
     @PutMapping("/admin/products/update/{id}")
-    public ResponseEntity<String> updateProductAdminController(@PathVariable UUID id, @Valid @RequestBody Product product) {
+    public ResponseEntity<String> updateProductAdminController(@PathVariable UUID id, @Valid @RequestBody ProductDTO product) {
         productService.updateProductAdminService(id, product);
         return ResponseEntity.status(HttpStatus.OK).body("Product updated successfully");
     }
