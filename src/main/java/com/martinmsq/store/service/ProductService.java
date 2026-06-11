@@ -40,6 +40,7 @@ public class ProductService {
                     .collect(Collectors.toList());
         }
         return new ProductDTO(
+                product.getId(),
                 product.getTitle(),
                 product.getDescription(),
                 product.getPrice(),
@@ -71,7 +72,6 @@ public class ProductService {
         product.setFileUrl(productDTO.getFileUrl());
         product.setFileSize(productDTO.getFileSize());
         product.setFormat(productDTO.getFormat());
-        product.setCreatedAt(productDTO.getCreatedAt());
         product.setEnabled(productDTO.getEnabled());
         if (productDTO.getCategories() != null && !productDTO.getCategories().isEmpty()) {
             boolean allCategoriesExist = productDTO.getCategories().stream()
@@ -144,7 +144,7 @@ public class ProductService {
     public ProductDTO createProductAdminService(ProductDTO productDTO) {
         Product newProduct = convertToProduct(productDTO, new Product());
         productRepository.save(newProduct);
-        return productDTO;
+        return convertToDTO(newProduct);
     }
 
     public void updateProductAdminService(UUID id, ProductDTO productDTO) {

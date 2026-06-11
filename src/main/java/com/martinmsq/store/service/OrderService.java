@@ -44,10 +44,10 @@ public class OrderService {
                     .collect(Collectors.toList());
         }
         return new ProductDTO(
-                product.getTitle(), product.getDescription(), product.getPrice(),
-                product.getDimensions(), product.getStock(), product.getThumbnailUrl(),
-                product.getFileUrl(), product.getFileSize(), product.getFormat(),
-                product.getCreatedAt(), product.getEnabled(),
+                product.getId(), product.getTitle(), product.getDescription(),
+                product.getPrice(), product.getDimensions(), product.getStock(),
+                product.getThumbnailUrl(), product.getFileUrl(), product.getFileSize(),
+                product.getFormat(), product.getCreatedAt(), product.getEnabled(),
                 categoryDTOs
         );
     }
