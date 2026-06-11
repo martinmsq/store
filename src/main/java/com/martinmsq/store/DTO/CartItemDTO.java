@@ -1,5 +1,6 @@
 package com.martinmsq.store.DTO;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,6 +14,10 @@ import java.util.UUID;
 @NoArgsConstructor
 public class CartItemDTO {
     private UUID id;
+
+    @NotNull
     private Integer quantity;
+
+    @NotNull
     private ProductDTO product;
 }
