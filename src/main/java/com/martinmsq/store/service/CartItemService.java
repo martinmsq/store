@@ -3,6 +3,7 @@ package com.martinmsq.store.service;
 import com.martinmsq.store.DTO.CartItemDTO;
 import com.martinmsq.store.DTO.CategoryDTO;
 import com.martinmsq.store.DTO.ProductDTO;
+import com.martinmsq.store.exceptions.ResourceNotFoundException;
 import com.martinmsq.store.models.CartItem;
 import com.martinmsq.store.models.Product;
 import com.martinmsq.store.repo.CartItemRepository;
@@ -52,7 +53,7 @@ public class CartItemService {
     //USER SERVICES
 
     public CartItemDTO getCartItemByIdService(UUID id) {
-        CartItem cartItem = cartItemRepository.findById(id).orElseThrow(() -> new RuntimeException("CartItem not found"));
+        CartItem cartItem = cartItemRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("CartItem not found"));
         return convertToCartItemDTO(cartItem);
     }
 
