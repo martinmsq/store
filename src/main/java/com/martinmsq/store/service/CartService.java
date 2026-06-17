@@ -5,6 +5,7 @@ import com.martinmsq.store.DTO.CartDTO;
 import com.martinmsq.store.DTO.CartItemDTO;
 import com.martinmsq.store.DTO.CategoryDTO;
 import com.martinmsq.store.DTO.ProductDTO;
+import com.martinmsq.store.exceptions.ResourceNotFoundException;
 import com.martinmsq.store.models.Cart;
 import com.martinmsq.store.models.CartItem;
 import com.martinmsq.store.models.Product;
@@ -78,26 +79,22 @@ public class CartService {
     //USER SERVICES
 
     public CartDTO getCartByIdService(UUID id) {
-        Cart cart = cartRepository.findById(id).orElseThrow(() -> new RuntimeException("Cart not found"));
+        Cart cart = cartRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Cart not found."));
         return convertToDTO(cart);
     }
 
     public CartDTO getCartByUserIdService(UUID userId) {
-        Cart cart = cartRepository.findByUserId(userId);
-        if (cart == null) {
-            throw new RuntimeException("Cart not found for user: " + userId);
-        }
+        Cart cart = cartRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart not found for user: " + userId));
         return convertToDTO(cart);
     }
 
     public CartDTO addItemToCartService(UUID userId, AddToCartDTO request) {
-        Cart cart = cartRepository.findByUserId(userId);
-        if (cart == null) {
-            throw new RuntimeException("Cart not found for user: " + userId);
-        }
+        Cart cart = cartRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart not found for user: " + userId));
 
         Product product = productRepository.findById(request.getProductId())
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + request.getProductId()));
 
         if (cart.getCartItems() == null) {
             cart.setCartItems(new ArrayList<>());
@@ -124,16 +121,22 @@ public class CartService {
     }
 
     public CartDTO updateItemQuantityService(UUID userId, UUID productId, Integer quantity) {
-        Cart cart = cartRepository.findByUserId(userId);
-        if (cart == null) {
-            throw new RuntimeException("Cart not found for user: " + userId);
+        if(quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero.");
         }
+        Cart cart = cartRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart not found for user: " + userId));
 
         if (cart.getCartItems() != null) {
             cart.getCartItems().stream()
                     .filter(item -> item.getProduct().getId().equals(productId))
                     .findFirst()
-                    .ifPresent(item -> item.setQuantity(quantity));
+                    .ifPresentOrElse(item -> item.setQuantity(quantity),
+                            () -> {
+                                throw new ResourceNotFoundException("Cart item not found for user: " + userId);
+                            });
+        }else {
+            throw new ResourceNotFoundException("Cart item not found for user: " + userId);
         }
 
         cart.setLastUpdated(LocalDateTime.now());
@@ -142,41 +145,43 @@ public class CartService {
     }
 
     public void removeItemFromCartService(UUID userId, UUID productId) {
-        Cart cart = cartRepository.findByUserId(userId);
-        if (cart == null) {
-            throw new RuntimeException("Cart not found for user: " + userId);
-        }
+        Cart cart = cartRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart not found for user: " + userId));
 
         if (cart.getCartItems() != null) {
-            cart.getCartItems().removeIf(item -> item.getProduct().getId().equals(productId));
+            cart.getCartItems().stream()
+                    .filter(item -> item.getProduct().getId().equals(productId))
+                    .findFirst()
+                    .ifPresentOrElse(item -> cart.getCartItems()
+                            .remove(item),
+                            () -> {
+                        throw new ResourceNotFoundException("Cart item not found for user: " + userId);
+                    });
+        }else {
+            throw new ResourceNotFoundException("Cart item not found for user: " + userId);
         }
 
         cart.setLastUpdated(LocalDateTime.now());
         cartRepository.save(cart);
     }
 
-    public CartDTO emptyCartService(UUID userId) {
-        Cart cart = cartRepository.findByUserId(userId);
-        if (cart == null) {
-            throw new RuntimeException("Cart not found for user: " + userId);
-        }
+    public void emptyCartService(UUID userId) {
+        Cart cart = cartRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart not found for user: " + userId));
 
         if (cart.getCartItems() != null) {
             cart.getCartItems().clear();
         }
 
         cart.setLastUpdated(LocalDateTime.now());
-        Cart savedCart = cartRepository.save(cart);
-        return convertToDTO(savedCart);
+        cartRepository.save(cart);
     }
 
     // ADMIN SERVICES
 
     public CartDTO getCartByUsernameAdminService(String username) {
-        Cart cart = cartRepository.findByUser_Username(username);
-        if (cart == null) {
-            throw new RuntimeException("Cart not found for user: " + username);
-        }
+        Cart cart = cartRepository.findByUser_Username(username)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart not found for user: " + username));
         return convertToDTO(cart);
     }
 }

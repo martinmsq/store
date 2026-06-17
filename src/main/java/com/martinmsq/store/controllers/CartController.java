@@ -3,6 +3,7 @@ package com.martinmsq.store.controllers;
 import com.martinmsq.store.DTO.AddToCartDTO;
 import com.martinmsq.store.DTO.CartDTO;
 import com.martinmsq.store.service.CartService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,39 +22,39 @@ public class CartController {
     // USER ENDPOINTS
 
     @GetMapping("/carts/id/{id}")
-    public ResponseEntity<CartDTO> getCartByIdController(@PathVariable String id) {
-        CartDTO cart = cartService.getCartByIdService(UUID.fromString(id));
-        return ResponseEntity.ok(cart);
+    public ResponseEntity<CartDTO> getCartByIdController(@PathVariable UUID id) {
+        CartDTO cart = cartService.getCartByIdService(id);
+        return ResponseEntity.status(HttpStatus.OK).body(cart);
     }
 
     @GetMapping("/carts/user/{userId}")
-    public ResponseEntity<CartDTO> getCartByUserIdController(@PathVariable String userId) {
-        CartDTO cart = cartService.getCartByUserIdService(UUID.fromString(userId));
-        return ResponseEntity.ok(cart);
+    public ResponseEntity<CartDTO> getCartByUserIdController(@PathVariable UUID userId) {
+        CartDTO cart = cartService.getCartByUserIdService(userId);
+        return ResponseEntity.status(HttpStatus.OK).body(cart);
     }
 
     @PostMapping("/carts/user/{userId}/items")
-    public ResponseEntity<CartDTO> addItemToCartController(@PathVariable String userId, @RequestBody AddToCartDTO request) {
-        CartDTO cart = cartService.addItemToCartService(UUID.fromString(userId), request);
-        return ResponseEntity.ok(cart);
+    public ResponseEntity<CartDTO> addItemToCartController(@PathVariable UUID userId, @RequestBody AddToCartDTO request) {
+        CartDTO cart = cartService.addItemToCartService(userId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(cart);
     }
 
     @PutMapping("/carts/user/{userId}/items/{productId}")
-    public ResponseEntity<CartDTO> updateItemQuantityController(@PathVariable String userId, @PathVariable String productId, @RequestBody Integer quantity) {
-        CartDTO cart = cartService.updateItemQuantityService(UUID.fromString(userId), UUID.fromString(productId), quantity);
-        return ResponseEntity.ok(cart);
+    public ResponseEntity<CartDTO> updateItemQuantityController(@PathVariable UUID userId, @PathVariable UUID productId, @RequestBody Integer quantity) {
+        CartDTO cart = cartService.updateItemQuantityService(userId, productId, quantity);
+        return ResponseEntity.status(HttpStatus.OK).body(cart);
     }
 
     @DeleteMapping("/carts/user/{userId}/items/{productId}")
     public ResponseEntity<String> removeItemFromCartController(@PathVariable String userId, @PathVariable String productId) {
         cartService.removeItemFromCartService(UUID.fromString(userId), UUID.fromString(productId));
-        return ResponseEntity.ok("Item removed from cart successfully");
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).body("Remove from cart successfully");
     }
 
     @DeleteMapping("/carts/user/{userId}/items")
-    public ResponseEntity<CartDTO> emptyCartController(@PathVariable String userId) {
-        CartDTO cart = cartService.emptyCartService(UUID.fromString(userId));
-        return ResponseEntity.ok(cart);
+    public ResponseEntity<String> emptyCartController(@PathVariable String userId) {
+        cartService.emptyCartService(UUID.fromString(userId));
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).body("Cart emptied successfully");
     }
 
     //ADMIN ENDPOINTS
@@ -61,7 +62,7 @@ public class CartController {
     @GetMapping("/admin/carts/username/{username}")
     public ResponseEntity<CartDTO> getCartByUsernameAdminController(@PathVariable String username) {
         CartDTO cart = cartService.getCartByUsernameAdminService(username);
-        return ResponseEntity.ok(cart);
+        return ResponseEntity.status(HttpStatus.OK).body(cart);
     }
 
 }
