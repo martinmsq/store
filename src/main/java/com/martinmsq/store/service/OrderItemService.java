@@ -3,9 +3,13 @@ package com.martinmsq.store.service;
 import com.martinmsq.store.DTO.CategoryDTO;
 import com.martinmsq.store.DTO.OrderItemDTO;
 import com.martinmsq.store.DTO.ProductDTO;
+import com.martinmsq.store.exceptions.ResourceNotFoundException;
 import com.martinmsq.store.models.OrderItem;
 import com.martinmsq.store.models.Product;
 import com.martinmsq.store.repo.OrderItemRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -51,7 +55,7 @@ public class OrderItemService {
     // ADMIN SERVICES
 
     public OrderItemDTO getOrderItemByIdAdminService(UUID id) {
-        OrderItem orderItem = orderItemRepository.findById(id).orElseThrow(() -> new RuntimeException("OrderItem not found"));
+        OrderItem orderItem = orderItemRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("OrderItem not found"));
         return convertToOrderItemDTO(orderItem);
     }
 
@@ -62,10 +66,9 @@ public class OrderItemService {
                 .collect(Collectors.toList());
     }
 
-    public List<OrderItemDTO> getOrderItemsByProductIdAdminService(UUID productId) {
-        List<OrderItem> orderItems = orderItemRepository.findByProductId(productId);
-        return orderItems.stream()
-                .map(this::convertToOrderItemDTO)
-                .collect(Collectors.toList());
+    public Page<OrderItemDTO> getOrderItemsByProductIdAdminService(UUID productId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<OrderItem> orderItems = orderItemRepository.findByProductId(productId, pageable);
+        return orderItems.map(this::convertToOrderItemDTO);
     }
 }

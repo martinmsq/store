@@ -1,8 +1,11 @@
 package com.martinmsq.store.controllers;
 
 import com.martinmsq.store.DTO.OrderItemDTO;
-import com.martinmsq.store.models.OrderItem;
 import com.martinmsq.store.service.OrderItemService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,21 +25,28 @@ public class OrderItemController {
     //ADMIN ENDPOINTS
 
     @GetMapping("/admin/orderitems/id/{id}")
-    public ResponseEntity<OrderItemDTO> getOrderItemByIdAdminController(@PathVariable String id) {
-        OrderItemDTO orderItem = orderItemService.getOrderItemByIdAdminService(UUID.fromString(id));
-        return ResponseEntity.ok(orderItem);
+    public ResponseEntity<OrderItemDTO> getOrderItemByIdAdminController(@PathVariable UUID id) {
+        OrderItemDTO orderItem = orderItemService.getOrderItemByIdAdminService(id);
+        return ResponseEntity.status(HttpStatus.OK).body(orderItem);
     }
 
     @GetMapping("/admin/orderitems/order/{orderId}")
-    public ResponseEntity<List<OrderItemDTO>> getOrderItemsByOrderIdAdminController(@PathVariable String orderId) {
-        List<OrderItemDTO> orderItems = orderItemService.getOrderItemsByOrderIdAdminService(UUID.fromString(orderId));
-        return ResponseEntity.ok(orderItems);
+    public ResponseEntity<List<OrderItemDTO>> getOrderItemsByOrderIdAdminController(@PathVariable UUID orderId) {
+        List<OrderItemDTO> orderItems = orderItemService.getOrderItemsByOrderIdAdminService(orderId);
+        return ResponseEntity.status(HttpStatus.OK).body(orderItems);
     }
 
     @GetMapping("/admin/orderitems/product/{productId}")
-    public ResponseEntity<List<OrderItemDTO>> getOrderItemsByProductIdAdminController(@PathVariable String productId) {
-        List<OrderItemDTO> orderItems = orderItemService.getOrderItemsByProductIdAdminService(UUID.fromString(productId));
-        return ResponseEntity.ok(orderItems);
+    public ResponseEntity<Page<OrderItemDTO>> getOrderItemsByProductIdAdminController(
+            @PathVariable UUID productId,
+            @RequestParam(defaultValue = "0")
+            @Min(value = 0, message = "The page number cannot be less than zero.")
+            int page,
+            @RequestParam(defaultValue = "5")
+            @Min(value = 1, message = "The page size must be at least 1.")
+            @Max(value = 50, message = "The maximum allowed page size is 50.")
+            int size) {
+        Page<OrderItemDTO> orderItems = orderItemService.getOrderItemsByProductIdAdminService(productId, page, size);
+        return ResponseEntity.status(HttpStatus.OK).body(orderItems);
     }
-
 }
