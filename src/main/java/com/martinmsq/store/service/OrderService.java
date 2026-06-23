@@ -4,17 +4,20 @@ import com.martinmsq.store.DTO.CategoryDTO;
 import com.martinmsq.store.DTO.OrderDTO;
 import com.martinmsq.store.DTO.OrderItemDTO;
 import com.martinmsq.store.DTO.ProductDTO;
+import com.martinmsq.store.exceptions.ResourceNotFoundException;
 import com.martinmsq.store.models.Order;
 import com.martinmsq.store.models.OrderItem;
 import com.martinmsq.store.models.OrderStatus;
 import com.martinmsq.store.models.Product;
 import com.martinmsq.store.models.Cart;
-import com.martinmsq.store.models.CartItem;
 import com.martinmsq.store.models.User;
 import com.martinmsq.store.repo.OrderRepository;
 import com.martinmsq.store.repo.CartRepository;
 import com.martinmsq.store.repo.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -83,20 +86,29 @@ public class OrderService {
 
     // USER SERVICES
 
+    @Transactional
     public OrderDTO createOrderService(UUID userId) {
-        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
-        Cart cart = cartRepository.findByUserId(userId);
+        User user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        Cart cart = cartRepository.findByUserId(userId).orElseThrow(() -> new ResourceNotFoundException("Cart not found for user: " + userId));
 
         if (cart == null || cart.getCartItems() == null || cart.getCartItems().isEmpty()) {
-            throw new RuntimeException("Cart is empty or not found");
+            throw new ResourceNotFoundException("Cart is empty or not found");
         }
 
         Order order = new Order();
         order.setUser(user);
         order.setStatus(OrderStatus.COMPLETED);
-        order.setPurchasedAt(LocalDateTime.now());
+        //order.setPurchasedAt(LocalDateTime.now());
 
         List<OrderItem> orderItems = cart.getCartItems().stream().map(cartItem -> {
+            Product product = cartItem.getProduct();
+            if (product.getStock() < cartItem.getQuantity()) {
+                throw new IllegalStateException("Not enough stock for product: " + product.getTitle());
+            }
+
+            // Quit stock for order items
+            product.setStock(product.getStock() - cartItem.getQuantity());
+
             OrderItem orderItem = new OrderItem();
             orderItem.setOrder(order);
             orderItem.setProduct(cartItem.getProduct());
@@ -123,39 +135,58 @@ public class OrderService {
         return convertToDTO(savedOrder);
     }
 
-    public void deleteOrderService(UUID id) {
-        Order order = orderRepository.findById(id).orElseThrow(() -> new RuntimeException("Order not found"));
-        orderRepository.delete(order);
+    @Transactional
+    public void cancelOrderService(UUID id) {
+        Order order = orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+        
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("Order is already cancelled");
+        }
+        
+        order.setStatus(OrderStatus.CANCELLED);
+        
+        // Restore stock for cancelled order items
+        if (order.getOrderItems() != null) {
+            for (OrderItem item : order.getOrderItems()) {
+                Product product = item.getProduct();
+                if (product == null) {
+                    throw new ResourceNotFoundException("Product not found for order item: " + item.getId());
+                }
+                product.setStock(product.getStock() + item.getQuantity());
+            }
+        }
+        
+        orderRepository.save(order);
     }
 
     // ADMIN SERVICES
 
     public OrderDTO getOrderByIdAdminService(UUID id) {
-        Order order = orderRepository.findById(id).orElseThrow(() -> new RuntimeException("Order not found"));
+        Order order = orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order not found"));
         return convertToDTO(order);
     }
 
-    public List<OrderDTO> getOrdersByUserIdAdminService(UUID userId) {
-        return orderRepository.findByUserId(userId).stream().map(this::convertToDTO).collect(Collectors.toList());
+    public Page<OrderDTO> getOrdersByUserIdAdminService(UUID userId, Pageable pageable) {
+        return orderRepository.findByUserId(userId, pageable).map(this::convertToDTO);
     }
 
-    public List<OrderDTO> getOrdersByUsernameAdminService(String username) {
-        return orderRepository.findByUserUsername(username).stream().map(this::convertToDTO).collect(Collectors.toList());
+    public Page<OrderDTO> getOrdersByUsernameAdminService(String username, Pageable pageable) {
+        return orderRepository.findByUserUsername(username, pageable).map(this::convertToDTO);
     }
 
-    public List<OrderDTO> getOrdersByTotalLessThanOrEqualAdminService(BigDecimal total) {
-        return orderRepository.findByTotalLessThanEqual(total).stream().map(this::convertToDTO).collect(Collectors.toList());
+    public Page<OrderDTO> getOrdersByTotalLessThanOrEqualAdminService(BigDecimal total, Pageable pageable) {
+        return orderRepository.findByTotalLessThanEqual(total, pageable).map(this::convertToDTO);
     }
 
-    public List<OrderDTO> getOrdersByPurchasedAtAdminService(LocalDateTime start, LocalDateTime end) {
-        return orderRepository.findByPurchasedAtBetween(start, end).stream().map(this::convertToDTO).collect(Collectors.toList());
+    public Page<OrderDTO> getOrdersByPurchasedAtAdminService(LocalDateTime start, LocalDateTime end, Pageable pageable) {
+        return orderRepository.findByPurchasedAtBetween(start, end, pageable).map(this::convertToDTO);
     }
 
-    public List<OrderDTO> getOrdersByTotalAndPurchasedAtAdminService(BigDecimal total, LocalDateTime start, LocalDateTime end) {
-        return orderRepository.findByTotalLessThanEqualAndPurchasedAtBetween(total, start, end).stream().map(this::convertToDTO).collect(Collectors.toList());
+    public Page<OrderDTO> getOrdersByTotalAndPurchasedAtAdminService(BigDecimal total, LocalDateTime start, LocalDateTime end, Pageable pageable) {
+        return orderRepository.findByTotalLessThanEqualAndPurchasedAtBetween(total, start, end, pageable).map(this::convertToDTO);
     }
 
-    public List<OrderDTO> getOrdersByStatusAdminService(OrderStatus status) {
-        return orderRepository.findByStatus(status).stream().map(this::convertToDTO).collect(Collectors.toList());
+    public Page<OrderDTO> getOrdersByStatusAdminService(OrderStatus status, Pageable pageable) {
+        return orderRepository.findByStatus(status, pageable).map(this::convertToDTO);
     }
 }
