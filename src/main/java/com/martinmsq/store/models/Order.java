@@ -3,6 +3,8 @@ package com.martinmsq.store.models;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -35,6 +37,8 @@ public class Order {
     @Column(nullable = false)
     private OrderStatus status;
 
+    @CreationTimestamp
+    @Column(nullable = false)
     private LocalDateTime purchasedAt;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
