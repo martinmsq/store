@@ -7,6 +7,9 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -41,42 +44,24 @@ public class ProductController {
 
     @GetMapping("/products/enabled")
     public ResponseEntity<Page<ProductDTO>> getAllProductsEnabledController(
-            @RequestParam(defaultValue = "0")
-            @Min(value = 0, message = "The page number cannot be less than zero.")
-            int page,
-            @RequestParam(defaultValue = "5")
-            @Min(value = 1, message = "The page size must be at least 1.")
-            @Max(value = 50, message = "The maximum allowed page size is 50.")
-            int size) {
-        Page<ProductDTO> products = productService.getAllProductsEnabledService(page, size);
+            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<ProductDTO> products = productService.getAllProductsEnabledService(pageable);
         return ResponseEntity.status(HttpStatus.OK).body(products);
     }
 
     @GetMapping("/products/category/{categoryId}")
     public ResponseEntity<Page<ProductDTO>> getProductsByCategoryIdController(
             @PathVariable UUID categoryId,
-            @RequestParam(defaultValue = "0")
-            @Min(value = 0, message = "The page number cannot be less than zero.")
-            int page,
-            @RequestParam(defaultValue = "5")
-            @Min(value = 1, message = "The page size must be at least 1.")
-            @Max(value = 50, message = "The maximum allowed page size is 50.")
-            int size) {
-        Page<ProductDTO> products = productService.getProductsByCategoryIdService(categoryId, page, size);
+            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<ProductDTO> products = productService.getProductsByCategoryIdService(categoryId, pageable);
         return ResponseEntity.status(HttpStatus.OK).body(products);
     }
 
     @GetMapping("/products/price/{price}")
     public ResponseEntity<Page<ProductDTO>> getProductsByPriceLessThanOrEqualController(
             @PathVariable BigDecimal price,
-            @RequestParam(defaultValue = "0")
-            @Min(value = 0, message = "The page number cannot be less than zero.")
-            int page,
-            @RequestParam(defaultValue = "5")
-            @Min(value = 1, message = "The page size must be at least 1.")
-            @Max(value = 50, message = "The maximum allowed page size is 50.")
-            int size) {
-        Page<ProductDTO> products = productService.getProductsByPriceLessThanOrEqualService(price, page, size);
+            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<ProductDTO> products = productService.getProductsByPriceLessThanOrEqualService(price, pageable);
         return ResponseEntity.status(HttpStatus.OK).body(products);
     }
 
@@ -84,14 +69,8 @@ public class ProductController {
     public ResponseEntity<Page<ProductDTO>> getProductsByPriceAndCategoryController(
             @PathVariable BigDecimal price,
             @PathVariable UUID categoryId,
-            @RequestParam(defaultValue = "0")
-            @Min(value = 0, message = "The page number cannot be less than zero.")
-            int page,
-            @RequestParam(defaultValue = "5")
-            @Min(value = 1, message = "The page size must be at least 1.")
-            @Max(value = 50, message = "The maximum allowed page size is 50.")
-            int size) {
-        Page<ProductDTO> products = productService.getProductsByPriceAndCategoryService(price, categoryId, page, size);
+            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<ProductDTO> products = productService.getProductsByPriceAndCategoryService(price, categoryId, pageable);
         return ResponseEntity.status(HttpStatus.OK).body(products);
     }
 
@@ -99,28 +78,16 @@ public class ProductController {
 
     @GetMapping("/admin/products/all")
     public ResponseEntity<Page<ProductDTO>> getAllProductsAdminController(
-                @RequestParam(defaultValue = "0")
-                @Min(value = 0, message = "The page number cannot be less than zero.")
-                int page,
-                @RequestParam(defaultValue = "5")
-                @Min(value = 1, message = "The page size must be at least 1.")
-                @Max(value = 50, message = "The maximum allowed page size is 50.")
-                int size) {
-        Page<ProductDTO> products = productService.getAllProductsAdminService(page, size);
+            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<ProductDTO> products = productService.getAllProductsAdminService(pageable);
         return ResponseEntity.status(HttpStatus.OK).body(products);
     }
 
     @GetMapping("/admin/products/enabled/{enabled}")
     public ResponseEntity<Page<ProductDTO>> getProductsByEnabledAdminController(
             @PathVariable Boolean enabled,
-            @RequestParam(defaultValue = "0")
-            @Min(value = 0, message = "The page number cannot be less than zero.")
-            int page,
-            @RequestParam(defaultValue = "5")
-            @Min(value = 1, message = "The page size must be at least 1.")
-            @Max(value = 50, message = "The maximum allowed page size is 50.")
-            int size) {
-        Page<ProductDTO> products = productService.getProductsByEnabledAdminService(enabled, page, size);
+            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<ProductDTO> products = productService.getProductsByEnabledAdminService(enabled, pageable);
         return ResponseEntity.status(HttpStatus.OK).body(products);
     }
 

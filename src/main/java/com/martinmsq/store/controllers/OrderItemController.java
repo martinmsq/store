@@ -5,6 +5,8 @@ import com.martinmsq.store.service.OrderItemService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -39,14 +41,8 @@ public class OrderItemController {
     @GetMapping("/admin/orderitems/product/{productId}")
     public ResponseEntity<Page<OrderItemDTO>> getOrderItemsByProductIdAdminController(
             @PathVariable UUID productId,
-            @RequestParam(defaultValue = "0")
-            @Min(value = 0, message = "The page number cannot be less than zero.")
-            int page,
-            @RequestParam(defaultValue = "5")
-            @Min(value = 1, message = "The page size must be at least 1.")
-            @Max(value = 50, message = "The maximum allowed page size is 50.")
-            int size) {
-        Page<OrderItemDTO> orderItems = orderItemService.getOrderItemsByProductIdAdminService(productId, page, size);
+            @PageableDefault(size = 5) Pageable pageable) {
+        Page<OrderItemDTO> orderItems = orderItemService.getOrderItemsByProductIdAdminService(productId, pageable);
         return ResponseEntity.status(HttpStatus.OK).body(orderItems);
     }
 }

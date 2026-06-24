@@ -66,8 +66,7 @@ public class OrderItemService {
                 .collect(Collectors.toList());
     }
 
-    public Page<OrderItemDTO> getOrderItemsByProductIdAdminService(UUID productId, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public Page<OrderItemDTO> getOrderItemsByProductIdAdminService(UUID productId, Pageable pageable) {
         Page<OrderItem> orderItems = orderItemRepository.findByProductId(productId, pageable);
         return orderItems.map(this::convertToOrderItemDTO);
     }

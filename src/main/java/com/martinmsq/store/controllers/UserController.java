@@ -6,6 +6,9 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -39,14 +42,8 @@ public class UserController {
 
     @GetMapping("/users/all")
     public ResponseEntity<Page<UserDTO>> getAllUsersController(
-            @RequestParam(defaultValue = "0")
-            @Min(value = 0, message = "The page number cannot be less than zero.")
-            int page,
-            @RequestParam(defaultValue = "5")
-            @Min(value = 1, message = "The page size must be at least 1.")
-            @Max(value = 50, message = "The maximum allowed page size is 50.")
-            int size) {
-        Page<UserDTO> users = userService.getAllUsersService(page, size);
+            @PageableDefault(size = 5, sort = "username", direction = Sort.Direction.ASC) Pageable pageable) {
+        Page<UserDTO> users = userService.getAllUsersService(pageable);
         return ResponseEntity.status(HttpStatus.OK).body(users);
     }
 
@@ -85,14 +82,8 @@ public class UserController {
     @GetMapping("/admin/users/enabled/{enabled}")
     public ResponseEntity<Page<UserAdminDTO>> getUsersByEnabledController(
             @PathVariable Boolean enabled,
-            @RequestParam(defaultValue = "0")
-            @Min(value = 0, message = "The page number cannot be less than zero.")
-            int page,
-            @RequestParam(defaultValue = "5")
-            @Min(value = 1, message = "The page size must be at least 1.")
-            @Max(value = 50, message = "The maximum allowed page size is 50.")
-            int size) {
-        Page<UserAdminDTO> user = userService.getUsersByEnabledService(enabled, page, size);
+            @PageableDefault(size = 5, sort = "username", direction = Sort.Direction.ASC) Pageable pageable) {
+        Page<UserAdminDTO> user = userService.getUsersByEnabledService(enabled, pageable);
         return ResponseEntity.status(HttpStatus.OK).body(user);
     }
 

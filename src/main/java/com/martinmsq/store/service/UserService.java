@@ -60,8 +60,9 @@ public class UserService {
         return convertToDTO(user);
     }
 
-    public Page<UserDTO> getAllUsersService(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    // TODO: implement new vesion of pagination and sorting for methods
+
+    public Page<UserDTO> getAllUsersService(Pageable pageable) {
         Page<User> usersPage = userRepository.findAll(pageable);
         return usersPage.map(this::convertToDTO);
     }
@@ -122,8 +123,7 @@ public class UserService {
         return convertToAdminDTO(user);
     }
 
-    public Page<UserAdminDTO> getUsersByEnabledService(Boolean enabled, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public Page<UserAdminDTO> getUsersByEnabledService(Boolean enabled, Pageable pageable) {
         Page<User> usersPage = userRepository.findByEnabled(enabled, pageable);
         return usersPage.map(this::convertToAdminDTO);
     }

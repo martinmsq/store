@@ -103,40 +103,34 @@ public class ProductService {
                 .stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
-    public Page<ProductDTO> getAllProductsEnabledService(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public Page<ProductDTO> getAllProductsEnabledService(Pageable pageable) {
         Page<Product> productsPage = productRepository.findByEnabled(true, pageable);
         return productsPage.map(this::convertToDTO);
     }
 
-    public Page<ProductDTO> getProductsByCategoryIdService(UUID categoryId, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public Page<ProductDTO> getProductsByCategoryIdService(UUID categoryId, Pageable pageable) {
         Page<Product> productsPage = productRepository.findByCategories_IdAndEnabledTrue(categoryId, pageable);
         return productsPage.map(this::convertToDTO);
     }
 
-    public Page<ProductDTO> getProductsByPriceLessThanOrEqualService(BigDecimal price, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public Page<ProductDTO> getProductsByPriceLessThanOrEqualService(BigDecimal price, Pageable pageable) {
         Page<Product> productsPage = productRepository.findByPriceLessThanEqualAndEnabledTrue(price, pageable);
         return productsPage.map(this::convertToDTO);
     }
 
-    public Page<ProductDTO> getProductsByPriceAndCategoryService(BigDecimal price, UUID categoryId, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public Page<ProductDTO> getProductsByPriceAndCategoryService(BigDecimal price, UUID categoryId, Pageable pageable) {
         Page<Product> productsPage = productRepository.findByPriceLessThanEqualAndCategories_IdAndEnabledTrue(price, categoryId, pageable);
         return productsPage.map(this::convertToDTO);
     }
 
     // ADMIN SERVICES
 
-    public Page<ProductDTO> getAllProductsAdminService(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public Page<ProductDTO> getAllProductsAdminService(Pageable pageable) {
         Page<Product> productsPage = productRepository.findAll(pageable);
         return productsPage.map(this::convertToDTO);
     }
 
-    public Page<ProductDTO> getProductsByEnabledAdminService(Boolean enabled, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public Page<ProductDTO> getProductsByEnabledAdminService(Boolean enabled, Pageable pageable) {
         Page<Product> productsPage = productRepository.findByEnabled(enabled, pageable);
         return productsPage.map(this::convertToDTO);
     }
