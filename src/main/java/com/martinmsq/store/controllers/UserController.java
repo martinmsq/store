@@ -29,21 +29,21 @@ public class UserController {
 
     // USER ENDPOINTS
 
-    @Operation(summary = "Get user", description = "Retrieve a user by their unique ID.")
+    @Operation(summary = "Get user", description = "Retrieve a user by its unique ID.")
     @GetMapping("/users/id/{id}")
     public ResponseEntity<UserDTO> getUserByIdController(@PathVariable UUID id) {
         UserDTO user = userService.getUserByIdService(id);
         return ResponseEntity.status(HttpStatus.OK).body(user);
     }
 
-    @Operation(summary = "Get user by username", description = "Retrieve a user by their unique username.")
+    @Operation(summary = "Get user by username", description = "Retrieve a user by its unique username.")
     @GetMapping("/users/username/{username}")
     public ResponseEntity<UserDTO> getUserByUsernameController(@PathVariable String username) {
         UserDTO user = userService.getUserByUsernameService(username);
         return ResponseEntity.status(HttpStatus.OK).body(user);
     }
 
-    @Operation(summary = "Get all users", description = "Retrieve a paginated list of all users enabled.")
+    @Operation(summary = "Get all users", description = "Retrieve a paginated list of all users by its enabled.")
     @GetMapping("/users/all")
     public ResponseEntity<Page<UserDTO>> getAllUsersController(
             @ParameterObject
@@ -73,7 +73,7 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.OK).body("Password updated successfully.");
     }
 
-    @Operation(summary = "Delete user", description = "Delete a user by their unique ID.")
+    @Operation(summary = "Delete user", description = "Delete a user by its unique ID.")
     @DeleteMapping("/users/delete/{id}")
     public ResponseEntity<String> deleteUserController(@PathVariable UUID id) {
         userService.deleteUserService(id);
@@ -82,14 +82,14 @@ public class UserController {
 
     //ADMIN ENDPOINTS
 
-    @Operation(summary = "Get user", description = "Retrieve a user by their unique ID.")
+    @Operation(summary = "Get user", description = "Retrieve a user by its unique ID (admin).")
     @GetMapping("/admin/users/id/{id}")
     public ResponseEntity<UserAdminDTO> getUserByIdAdminController(@PathVariable UUID id) {
         UserAdminDTO user = userService.getUserByIdAdminService(id);
         return ResponseEntity.status(HttpStatus.OK).body(user);
     }
 
-    @Operation(summary = "Get all users", description = "Retrieve a paginated list of all users by enabled.")
+    @Operation(summary = "Get all users", description = "Retrieve a paginated list of all users by its enabled (admin).")
     @GetMapping("/admin/users/enabled/{enabled}")
     public ResponseEntity<Page<UserAdminDTO>> getUsersByEnabledController(
             @PathVariable Boolean enabled,
@@ -99,7 +99,7 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.OK).body(user);
     }
 
-    @Operation(summary = "Update user", description = "Update an existing user.")
+    @Operation(summary = "Update user", description = "Update an existing user (admin).")
     @PutMapping("/admin/users/update/{id}")
     public ResponseEntity<String> updateUserAdminController(@PathVariable String id, @Valid @RequestBody UserAdminDTO user){
         userService.updateUserAdminService(UUID.fromString(id), user);
