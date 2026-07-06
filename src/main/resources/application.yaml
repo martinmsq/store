@@ -15,3 +15,12 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+springdoc:
+  swagger-ui:
+    enabled: true
+    path: /doc/ui/swagger-ui.html
+    # Sorts the endpoints inside groups by HTTP method
+    operations-sorter: method
+  api-docs:
+    path: /doc/openapi/api-docs
+  default-produces-media-type: application/json

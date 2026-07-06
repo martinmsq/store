@@ -44,7 +44,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable()) // Disable CSRF for test endpoints
                 .authorizeHttpRequests(authorizeRequests -> {
-            authorizeRequests.requestMatchers("/api/**").permitAll()
+            authorizeRequests.requestMatchers("/api/**", "/doc/**").permitAll()
                     .anyRequest().authenticated();
         }).httpBasic(Customizer.withDefaults());
         return http.build();
