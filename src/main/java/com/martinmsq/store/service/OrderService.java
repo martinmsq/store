@@ -14,6 +14,7 @@ import com.martinmsq.store.models.User;
 import com.martinmsq.store.repo.OrderRepository;
 import com.martinmsq.store.repo.CartRepository;
 import com.martinmsq.store.repo.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -26,17 +27,12 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class OrderService {
 
     private final OrderRepository orderRepository;
     private final CartRepository cartRepository;
     private final UserRepository userRepository;
-
-    public OrderService(OrderRepository orderRepository, CartRepository cartRepository, UserRepository userRepository) {
-        this.orderRepository = orderRepository;
-        this.cartRepository = cartRepository;
-        this.userRepository = userRepository;
-    }
 
     private ProductDTO convertToProductDTO(Product product) {
         if (product == null) return null;

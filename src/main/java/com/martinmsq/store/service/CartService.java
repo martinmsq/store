@@ -11,6 +11,7 @@ import com.martinmsq.store.models.CartItem;
 import com.martinmsq.store.models.Product;
 import com.martinmsq.store.repo.CartRepository;
 import com.martinmsq.store.repo.ProductRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -21,15 +22,11 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class CartService {
 
     private final CartRepository cartRepository;
     private final ProductRepository productRepository;
-
-    public CartService(CartRepository cartRepository, ProductRepository productRepository) {
-        this.cartRepository = cartRepository;
-        this.productRepository = productRepository;
-    }
 
     private ProductDTO convertToProductDTO(Product product) {
         if (product == null) return null;

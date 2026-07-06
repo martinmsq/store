@@ -7,8 +7,8 @@ import com.martinmsq.store.models.Category;
 import com.martinmsq.store.models.Product;
 import com.martinmsq.store.repo.CategoryRepository;
 import com.martinmsq.store.repo.ProductRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -18,15 +18,11 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class ProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
-
-    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
-        this.productRepository = productRepository;
-        this.categoryRepository = categoryRepository;
-    }
 
     private CategoryDTO convertToCategoryDTO(Category category) {
         return new CategoryDTO(category.getId(), category.getName());

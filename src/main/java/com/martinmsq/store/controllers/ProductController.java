@@ -4,6 +4,7 @@ import com.martinmsq.store.DTO.ProductDTO;
 import com.martinmsq.store.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -21,13 +22,10 @@ import java.util.UUID;
 @Tag(name = "Product", description = "Controller for managing products")
 @RestController
 @RequestMapping("api")
+@RequiredArgsConstructor
 public class ProductController {
 
     private final ProductService productService;
-
-    public ProductController(ProductService productService) {
-        this.productService = productService;
-    }
 
     // USER ENDPOINTS
 

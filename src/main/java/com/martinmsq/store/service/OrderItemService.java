@@ -7,8 +7,8 @@ import com.martinmsq.store.exceptions.ResourceNotFoundException;
 import com.martinmsq.store.models.OrderItem;
 import com.martinmsq.store.models.Product;
 import com.martinmsq.store.repo.OrderItemRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -17,13 +17,10 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class OrderItemService {
 
     private final OrderItemRepository orderItemRepository;
-
-    public OrderItemService(OrderItemRepository orderItemRepository) {
-        this.orderItemRepository = orderItemRepository;
-    }
 
     private ProductDTO convertToProductDTO(Product product) {
         if (product == null) return null;

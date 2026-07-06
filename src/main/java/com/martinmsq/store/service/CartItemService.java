@@ -7,6 +7,7 @@ import com.martinmsq.store.exceptions.ResourceNotFoundException;
 import com.martinmsq.store.models.CartItem;
 import com.martinmsq.store.models.Product;
 import com.martinmsq.store.repo.CartItemRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,13 +15,10 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class CartItemService {
 
     private final CartItemRepository cartItemRepository;
-
-    public CartItemService(CartItemRepository cartItemRepository) {
-        this.cartItemRepository = cartItemRepository;
-    }
 
     private ProductDTO convertToProductDTO(Product product) {
         if (product == null) return null;

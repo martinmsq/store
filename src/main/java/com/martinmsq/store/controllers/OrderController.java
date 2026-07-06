@@ -5,6 +5,7 @@ import com.martinmsq.store.models.OrderStatus;
 import com.martinmsq.store.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,13 +23,10 @@ import java.util.UUID;
 @Tag(name = "Order", description = "Controller for managing orders")
 @RestController
 @RequestMapping("api")
+@RequiredArgsConstructor
 public class OrderController {
 
     private final OrderService orderService;
-
-    public OrderController(OrderService orderService) {
-        this.orderService = orderService;
-    }
 
     //USER ENDPOINTS
     

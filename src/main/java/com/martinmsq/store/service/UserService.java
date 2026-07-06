@@ -8,8 +8,8 @@ import com.martinmsq.store.models.Role;
 import com.martinmsq.store.models.User;
 import com.martinmsq.store.repo.CartRepository;
 import com.martinmsq.store.repo.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,17 +19,12 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final CartRepository cartRepository;
-
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, CartRepository cartRepository) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.cartRepository = cartRepository;
-    }
 
     private UserDTO convertToDTO(User user) {
         return new UserDTO(
@@ -59,8 +54,6 @@ public class UserService {
         User user = userRepository.findByUsername(username).orElseThrow(() -> new ResourceNotFoundException("User not found."));
         return convertToDTO(user);
     }
-
-    // TODO: implement new vesion of pagination and sorting for methods
 
     public Page<UserDTO> getAllUsersService(Pageable pageable) {
         Page<User> usersPage = userRepository.findAll(pageable);

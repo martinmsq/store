@@ -5,20 +5,17 @@ import com.martinmsq.store.exceptions.AlreadyExistsRequestException;
 import com.martinmsq.store.exceptions.ResourceNotFoundException;
 import com.martinmsq.store.models.Category;
 import com.martinmsq.store.repo.CategoryRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
-
-    public CategoryService(CategoryRepository categoryRepository) {
-        this.categoryRepository = categoryRepository;
-    }
 
     private CategoryDTO convertToDTO(Category category) {
         return new CategoryDTO(category.getId(), category.getName());

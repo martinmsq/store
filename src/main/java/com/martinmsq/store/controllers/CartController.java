@@ -5,6 +5,7 @@ import com.martinmsq.store.DTO.CartDTO;
 import com.martinmsq.store.service.CartService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,13 +15,10 @@ import java.util.UUID;
 @Tag(name = "Cart", description = "Controller for managing carts")
 @RestController
 @RequestMapping("api")
+@RequiredArgsConstructor
 public class CartController {
 
     private final CartService cartService;
-
-    public CartController(CartService cartService) {
-        this.cartService = cartService;
-    }
 
     // USER ENDPOINTS
 
