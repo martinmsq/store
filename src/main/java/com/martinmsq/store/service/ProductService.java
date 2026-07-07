@@ -54,26 +54,26 @@ public class ProductService {
 
     private Category convertToCategory(CategoryDTO categoryDTO) {
         Category category = new Category();
-        category.setId(categoryDTO.getId());
+        category.setId(categoryDTO.id());
         return category;
     }
 
     private Product convertToProduct(ProductDTO productDTO, Product product) {
-        product.setTitle(productDTO.getTitle());
-        product.setDescription(productDTO.getDescription());
-        product.setPrice(productDTO.getPrice());
-        product.setDimensions(productDTO.getDimensions());
-        product.setStock(productDTO.getStock());
-        product.setThumbnailUrl(productDTO.getThumbnailUrl());
-        product.setFileUrl(productDTO.getFileUrl());
-        product.setFileSize(productDTO.getFileSize());
-        product.setFormat(productDTO.getFormat());
-        product.setEnabled(productDTO.getEnabled());
-        if (productDTO.getCategories() != null && !productDTO.getCategories().isEmpty()) {
-            boolean allCategoriesExist = productDTO.getCategories().stream()
-                    .allMatch(cat -> categoryRepository.existsById(cat.getId()));
+        product.setTitle(productDTO.title());
+        product.setDescription(productDTO.description());
+        product.setPrice(productDTO.price());
+        product.setDimensions(productDTO.dimensions());
+        product.setStock(productDTO.stock());
+        product.setThumbnailUrl(productDTO.thumbnailUrl());
+        product.setFileUrl(productDTO.fileUrl());
+        product.setFileSize(productDTO.fileSize());
+        product.setFormat(productDTO.format());
+        product.setEnabled(productDTO.enabled());
+        if (productDTO.categories() != null && !productDTO.categories().isEmpty()) {
+            boolean allCategoriesExist = productDTO.categories().stream()
+                    .allMatch(cat -> categoryRepository.existsById(cat.id()));
             if (allCategoriesExist) {
-                List<Category> categories = productDTO.getCategories().stream()
+                List<Category> categories = productDTO.categories().stream()
                         .map(this::convertToCategory).collect(Collectors.toList());
                 product.setCategories(categories);
             } else {

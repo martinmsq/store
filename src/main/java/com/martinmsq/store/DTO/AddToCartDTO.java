@@ -1,17 +1,14 @@
 package com.martinmsq.store.DTO;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import java.util.UUID;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-public class AddToCartDTO {
-    private UUID productId;
-    private Integer quantity;
-}
+public record AddToCartDTO(
+        @NotNull
+        UUID productId,
+        @NotNull
+        @Positive
+        Integer quantity
+) {}

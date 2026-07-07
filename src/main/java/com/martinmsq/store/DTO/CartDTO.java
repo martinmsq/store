@@ -1,21 +1,12 @@
 package com.martinmsq.store.DTO;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-public class CartDTO {
-    private UUID id;
-    private UUID userId;
-    private LocalDateTime lastUpdated;
-    private List<CartItemDTO> cartItems;
-}
+public record CartDTO(
+        UUID id,
+        UUID userId,
+        LocalDateTime lastUpdated,
+        List<CartItemDTO> cartItems
+) {}

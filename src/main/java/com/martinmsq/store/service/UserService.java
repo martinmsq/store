@@ -62,17 +62,17 @@ public class UserService {
 
     @Transactional
     public UserDTO createUserService(UserRegisterDTO user) {
-        if(userRepository.existsByUsername(user.getUsername())) {
+        if(userRepository.existsByUsername(user.username())) {
             throw new AlreadyExistsRequestException("Username already exists.");
         }
-        if(userRepository.existsByEmail(user.getEmail())) {
+        if(userRepository.existsByEmail(user.email())) {
             throw new AlreadyExistsRequestException("Email already exists.");
         }
         User newUser = new User();
         newUser.setId(null);
-        newUser.setUsername(user.getUsername());
-        newUser.setEmail(user.getEmail());
-        newUser.setPassword(passwordEncoder.encode(user.getPassword()));
+        newUser.setUsername(user.username());
+        newUser.setEmail(user.email());
+        newUser.setPassword(passwordEncoder.encode(user.password()));
         newUser.setRole(Role.USER);
         newUser.setEnabled(true);
         User savedUser = userRepository.save(newUser);
@@ -87,19 +87,19 @@ public class UserService {
 
     public void updateUserEmailService(UUID id, UserEmailDTO newEmail) {
         User existingUser = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
-        if(!existingUser.getEmail().equals(newEmail.getEmail()) && userRepository.existsByEmail(newEmail.getEmail())) {
+        if(!existingUser.getEmail().equals(newEmail.email()) && userRepository.existsByEmail(newEmail.email())) {
             throw new AlreadyExistsRequestException("Email already exists.");
         }
-        existingUser.setEmail(newEmail.getEmail());
+        existingUser.setEmail(newEmail.email());
         userRepository.save(existingUser);
     }
 
     public void updateUserPasswordService(UUID id, UserPasswordDTO newPassword) {
         User existingUser = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
-        if(passwordEncoder.matches(newPassword.getPassword(), existingUser.getPassword())) {
+        if(passwordEncoder.matches(newPassword.password(), existingUser.getPassword())) {
             throw new AlreadyExistsRequestException("Change the password.");
         }
-        existingUser.setPassword(passwordEncoder.encode(newPassword.getPassword()));
+        existingUser.setPassword(passwordEncoder.encode(newPassword.password()));
         userRepository.save(existingUser);
     }
 
@@ -125,20 +125,20 @@ public class UserService {
     public void updateUserAdminService(UUID id, UserAdminDTO user) {
         User existingUser = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
-        if(!existingUser.getUsername().equals(user.getUsername()) && userRepository.existsByUsername(user.getUsername())) {
+        if(!existingUser.getUsername().equals(user.username()) && userRepository.existsByUsername(user.username())) {
             throw new AlreadyExistsRequestException("Username already exists.");
         }
-        if(!existingUser.getEmail().equals(user.getEmail()) && userRepository.existsByEmail(user.getEmail())) {
+        if(!existingUser.getEmail().equals(user.email()) && userRepository.existsByEmail(user.email())) {
             throw new AlreadyExistsRequestException("Email already exists.");
         }
-        if( !passwordEncoder.matches(user.getPassword(), existingUser.getPassword())) {
-            existingUser.setPassword(passwordEncoder.encode(user.getPassword()));
+        if( !passwordEncoder.matches(user.password(), existingUser.getPassword())) {
+            existingUser.setPassword(passwordEncoder.encode(user.password()));
         }
 
-        existingUser.setUsername(user.getUsername());
-        existingUser.setEmail(user.getEmail());
-        existingUser.setRole(Role.valueOf(user.getRole()));
-        existingUser.setEnabled(user.getEnabled());
+        existingUser.setUsername(user.username());
+        existingUser.setEmail(user.email());
+        existingUser.setRole(Role.valueOf(user.role()));
+        existingUser.setEnabled(user.enabled());
         userRepository.save(existingUser);
     }
 }
