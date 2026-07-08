@@ -3,6 +3,7 @@ package com.martinmsq.store.controllers;
 import com.martinmsq.store.DTO.*;
 import com.martinmsq.store.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -29,14 +30,16 @@ public class UserController {
 
     @Operation(summary = "Get user", description = "Retrieve a user by its unique ID.")
     @GetMapping("/users/id/{id}")
-    public ResponseEntity<UserDTO> getUserByIdController(@PathVariable UUID id) {
+    public ResponseEntity<UserDTO> getUserByIdController(
+            @Parameter(description = "User unique identifier") @PathVariable UUID id) {
         UserDTO user = userService.getUserByIdService(id);
         return ResponseEntity.status(HttpStatus.OK).body(user);
     }
 
     @Operation(summary = "Get user by username", description = "Retrieve a user by its unique username.")
     @GetMapping("/users/username/{username}")
-    public ResponseEntity<UserDTO> getUserByUsernameController(@PathVariable String username) {
+    public ResponseEntity<UserDTO> getUserByUsernameController(
+            @Parameter(description = "Username") @PathVariable String username) {
         UserDTO user = userService.getUserByUsernameService(username);
         return ResponseEntity.status(HttpStatus.OK).body(user);
     }
@@ -59,21 +62,26 @@ public class UserController {
 
     @Operation(summary = "Update email", description = "Update email an existing user.")
     @PutMapping("/users/update/email/{id}")
-    public ResponseEntity<String> updateUserController(@PathVariable UUID id, @Valid @RequestBody UserEmailDTO email){
+    public ResponseEntity<String> updateUserController(
+            @Parameter(description = "User unique identifier") @PathVariable UUID id,
+            @Valid @RequestBody UserEmailDTO email){
         userService.updateUserEmailService(id, email);
         return ResponseEntity.status(HttpStatus.OK).body("Email updated successfully.");
     }
 
     @Operation(summary = "Update password", description = "Update password an existing user.")
     @PutMapping("/users/update/password/{id}")
-    public ResponseEntity<String> updateUserPasswordController(@PathVariable UUID id, @Valid @RequestBody UserPasswordDTO password){
+    public ResponseEntity<String> updateUserPasswordController(
+            @Parameter(description = "User unique identifier") @PathVariable UUID id,
+            @Valid @RequestBody UserPasswordDTO password){
         userService.updateUserPasswordService(id, password);
         return ResponseEntity.status(HttpStatus.OK).body("Password updated successfully.");
     }
 
     @Operation(summary = "Delete user", description = "Delete a user by its unique ID.")
     @DeleteMapping("/users/delete/{id}")
-    public ResponseEntity<String> deleteUserController(@PathVariable UUID id) {
+    public ResponseEntity<String> deleteUserController(
+            @Parameter(description = "User unique identifier") @PathVariable UUID id) {
         userService.deleteUserService(id);
         return ResponseEntity.status(HttpStatus.OK).body("User deleted successfully.");
     }
@@ -82,7 +90,8 @@ public class UserController {
 
     @Operation(summary = "Get user", description = "Retrieve a user by its unique ID (admin).")
     @GetMapping("/admin/users/id/{id}")
-    public ResponseEntity<UserAdminDTO> getUserByIdAdminController(@PathVariable UUID id) {
+    public ResponseEntity<UserAdminDTO> getUserByIdAdminController(
+            @Parameter(description = "User unique identifier") @PathVariable UUID id) {
         UserAdminDTO user = userService.getUserByIdAdminService(id);
         return ResponseEntity.status(HttpStatus.OK).body(user);
     }
@@ -90,7 +99,7 @@ public class UserController {
     @Operation(summary = "Get all users", description = "Retrieve a paginated list of all users by its enabled (admin).")
     @GetMapping("/admin/users/enabled/{enabled}")
     public ResponseEntity<Page<UserAdminDTO>> getUsersByEnabledController(
-            @PathVariable Boolean enabled,
+            @Parameter(description = "Enabled status (true/false)") @PathVariable Boolean enabled,
             @ParameterObject
             @PageableDefault(size = 5, sort = "username", direction = Sort.Direction.ASC) Pageable pageable) {
         Page<UserAdminDTO> user = userService.getUsersByEnabledService(enabled, pageable);
@@ -99,7 +108,9 @@ public class UserController {
 
     @Operation(summary = "Update user", description = "Update an existing user (admin).")
     @PutMapping("/admin/users/update/{id}")
-    public ResponseEntity<String> updateUserAdminController(@PathVariable String id, @Valid @RequestBody UserAdminDTO user){
+    public ResponseEntity<String> updateUserAdminController(
+            @Parameter(description = "User unique identifier") @PathVariable String id,
+            @Valid @RequestBody UserAdminDTO user){
         userService.updateUserAdminService(UUID.fromString(id), user);
         return ResponseEntity.status(HttpStatus.OK).body("User updated successfully.");
     }

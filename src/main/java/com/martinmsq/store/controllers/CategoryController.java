@@ -4,6 +4,7 @@ import com.martinmsq.store.DTO.CategoryDTO;
 import com.martinmsq.store.models.Category;
 import com.martinmsq.store.service.CategoryService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,8 @@ public class CategoryController {
 
     @Operation(summary = "Get category by ID", description = "Retrieve a category by its unique ID (admin).")
     @GetMapping("/admin/categories/id/{id}")
-    public ResponseEntity<CategoryDTO> getCategoryByIdAdminController(@PathVariable String id) {
+    public ResponseEntity<CategoryDTO> getCategoryByIdAdminController(
+            @Parameter(description = "Category unique identifier") @PathVariable String id) {
         CategoryDTO category = categoryService.getCategoryByIdAdminService(UUID.fromString(id));
         return ResponseEntity.status(HttpStatus.OK).body(category);
     }
@@ -47,14 +49,17 @@ public class CategoryController {
 
     @Operation(summary = "Update a category", description = "Update an existing category (admin).")
     @PutMapping("/admin/categories/update/{id}")
-    public ResponseEntity<String> updateCategoryAdminController(@PathVariable String id, @Valid @RequestBody Category category) {
+    public ResponseEntity<String> updateCategoryAdminController(
+            @Parameter(description = "Category unique identifier") @PathVariable String id,
+            @Valid @RequestBody Category category) {
         categoryService.updateCategoryAdminService(UUID.fromString(id), category);
         return ResponseEntity.status(HttpStatus.OK).body("Category updated successfully");
     }
 
     @Operation(summary = "Delete a category", description = "Delete a category by its unique ID (admin).")
     @DeleteMapping("/admin/categories/delete/{id}")
-    public ResponseEntity<String> deleteCategoryAdminController(@PathVariable String id) {
+    public ResponseEntity<String> deleteCategoryAdminController(
+            @Parameter(description = "Category unique identifier") @PathVariable String id) {
         categoryService.deleteCategoryAdminService(UUID.fromString(id));
         return ResponseEntity.status(HttpStatus.OK).body("Category deleted successfully");
     }

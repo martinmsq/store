@@ -4,6 +4,7 @@ import com.martinmsq.store.DTO.OrderDTO;
 import com.martinmsq.store.models.OrderStatus;
 import com.martinmsq.store.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -32,14 +33,16 @@ public class OrderController {
     
     @Operation(summary = "Create an order", description = "Create a new order for a user.")
     @PostMapping("/orders/user/{userId}")
-    public ResponseEntity<OrderDTO> createOrderController(@PathVariable UUID userId) {
+    public ResponseEntity<OrderDTO> createOrderController(
+            @Parameter(description = "User unique identifier") @PathVariable UUID userId) {
         OrderDTO order = orderService.createOrderService(userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(order);
     }
 
     @Operation(summary = "Cancel an order", description = "Cancel an existing order by its ID.")
     @PutMapping("/orders/cancel/{id}")
-    public ResponseEntity<String> cancelOrderController(@PathVariable UUID id) {
+    public ResponseEntity<String> cancelOrderController(
+            @Parameter(description = "Order unique identifier") @PathVariable UUID id) {
         orderService.cancelOrderService(id);
         return ResponseEntity.status(HttpStatus.OK).body("Order has been canceled.");
     }
@@ -48,7 +51,8 @@ public class OrderController {
 
     @Operation(summary = "Get order by ID", description = "Retrieve an order by its unique ID (admin).")
     @GetMapping("/admin/orders/id/{id}")
-    public ResponseEntity<OrderDTO> getOrderByIdAdminController(@PathVariable UUID id) {
+    public ResponseEntity<OrderDTO> getOrderByIdAdminController(
+            @Parameter(description = "Order unique identifier") @PathVariable UUID id) {
         OrderDTO order = orderService.getOrderByIdAdminService(id);
         return ResponseEntity.status(HttpStatus.OK).body(order);
     }
@@ -56,7 +60,7 @@ public class OrderController {
     @Operation(summary = "Get orders by user ID", description = "Retrieve paginated orders by user ID (admin).")
     @GetMapping("/admin/orders/user/{userId}")
     public ResponseEntity<Page<OrderDTO>> getOrdersByUserIdAdminController(
-            @PathVariable UUID userId,
+            @Parameter(description = "User unique identifier") @PathVariable UUID userId,
             @ParameterObject
             @PageableDefault(size = 5, sort = "purchasedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<OrderDTO> orders = orderService.getOrdersByUserIdAdminService(userId, pageable);
@@ -66,7 +70,7 @@ public class OrderController {
     @Operation(summary = "Get orders by username", description = "Retrieve paginated orders by username (admin).")
     @GetMapping("/admin/orders/username/{username}")
     public ResponseEntity<Page<OrderDTO>> getOrdersByUsernameAdminController(
-            @PathVariable String username,
+            @Parameter(description = "Username") @PathVariable String username,
             @ParameterObject
             @PageableDefault(size = 5, sort = "purchasedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<OrderDTO> orders = orderService.getOrdersByUsernameAdminService(username, pageable);
@@ -76,7 +80,7 @@ public class OrderController {
     @Operation(summary = "Get orders by total", description = "Retrieve paginated orders with total less than or equal to value (admin).")
     @GetMapping("/admin/orders/total/{total}")
     public ResponseEntity<Page<OrderDTO>> getOrdersByTotalLessThanOrEqualAdminController(
-            @PathVariable BigDecimal total,
+            @Parameter(description = "Maximum total value to filter by") @PathVariable BigDecimal total,
             @ParameterObject
             @PageableDefault(size = 5, sort = "total", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<OrderDTO> orders = orderService.getOrdersByTotalLessThanOrEqualAdminService(total, pageable);
@@ -86,7 +90,7 @@ public class OrderController {
     @Operation(summary = "Get orders by purchased date", description = "Retrieve paginated orders by purchase date (admin).")
     @GetMapping("/admin/orders/purchasedAt/{purchasedAt}")
     public ResponseEntity<Page<OrderDTO>> getOrdersByPurchasedAtAdminController(
-            @PathVariable String purchasedAt,
+            @Parameter(description = "Purchase date (YYYY-MM-DD)") @PathVariable String purchasedAt,
             @ParameterObject
             @PageableDefault(size = 5, sort = "purchasedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         LocalDate date = LocalDate.parse(purchasedAt);
@@ -99,8 +103,8 @@ public class OrderController {
     @Operation(summary = "Get orders by total and date", description = "Retrieve paginated orders by total and purchase date (admin).")
     @GetMapping("/admin/orders/total/{total}/purchasedAt/{purchasedAt}")
     public ResponseEntity<Page<OrderDTO>> getOrdersByTotalAndPurchasedAtAdminController(
-            @PathVariable BigDecimal total,
-            @PathVariable String purchasedAt,
+            @Parameter(description = "Maximum total value to filter by") @PathVariable BigDecimal total,
+            @Parameter(description = "Purchase date (YYYY-MM-DD)") @PathVariable String purchasedAt,
             @ParameterObject
             @PageableDefault(size = 5, sort = "purchasedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         LocalDate date = LocalDate.parse(purchasedAt);
@@ -113,7 +117,7 @@ public class OrderController {
     @Operation(summary = "Get orders by status", description = "Retrieve paginated orders by status (admin).")
     @GetMapping("/admin/orders/status/{status}")
     public ResponseEntity<Page<OrderDTO>> getOrdersByStatusAdminController(
-            @PathVariable String status,
+            @Parameter(description = "Order status") @PathVariable String status,
             @ParameterObject
             @PageableDefault(size = 5, sort = "purchasedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         OrderStatus orderStatus = OrderStatus.valueOf(status);

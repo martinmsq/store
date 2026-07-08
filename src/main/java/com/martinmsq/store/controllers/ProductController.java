@@ -3,6 +3,7 @@ package com.martinmsq.store.controllers;
 import com.martinmsq.store.DTO.ProductDTO;
 import com.martinmsq.store.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -31,14 +32,16 @@ public class ProductController {
 
     @Operation(summary = "Get product by ID", description = "Retrieve a product by its unique ID.")
     @GetMapping("/products/id/{id}")
-    public ResponseEntity<ProductDTO> getProductByIdController(@PathVariable String id) {
+    public ResponseEntity<ProductDTO> getProductByIdController(
+            @Parameter(description = "Product unique identifier") @PathVariable String id) {
         ProductDTO product = productService.getProductByIdService(UUID.fromString(id));
         return ResponseEntity.status(HttpStatus.OK).body(product);
     }
 
     @Operation(summary = "Get products by title", description = "Retrieve products by title.")
     @GetMapping("/products/title/{title}")
-    public ResponseEntity<List<ProductDTO>> getProductByTitleController(@PathVariable String title) {
+    public ResponseEntity<List<ProductDTO>> getProductByTitleController(
+            @Parameter(description = "Product title") @PathVariable String title) {
         List<ProductDTO> products = productService.getProductByTitleService(title);
         return ResponseEntity.status(HttpStatus.OK).body(products);
     }
@@ -55,7 +58,7 @@ public class ProductController {
     @Operation(summary = "Get products by category", description = "Retrieve paginated products by category ID.")
     @GetMapping("/products/category/{categoryId}")
     public ResponseEntity<Page<ProductDTO>> getProductsByCategoryIdController(
-            @PathVariable UUID categoryId,
+            @Parameter(description = "Category unique identifier") @PathVariable UUID categoryId,
             @ParameterObject
             @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<ProductDTO> products = productService.getProductsByCategoryIdService(categoryId, pageable);
@@ -65,7 +68,7 @@ public class ProductController {
     @Operation(summary = "Get products by price", description = "Retrieve paginated products with price less than or equal to value.")
     @GetMapping("/products/price/{price}")
     public ResponseEntity<Page<ProductDTO>> getProductsByPriceLessThanOrEqualController(
-            @PathVariable BigDecimal price,
+            @Parameter(description = "Maximum price to filter by") @PathVariable BigDecimal price,
             @ParameterObject
             @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<ProductDTO> products = productService.getProductsByPriceLessThanOrEqualService(price, pageable);
@@ -75,8 +78,8 @@ public class ProductController {
     @Operation(summary = "Get products by price and category", description = "Retrieve paginated products by price and category.")
     @GetMapping("/products/price/{price}/category/{categoryId}")
     public ResponseEntity<Page<ProductDTO>> getProductsByPriceAndCategoryController(
-            @PathVariable BigDecimal price,
-            @PathVariable UUID categoryId,
+            @Parameter(description = "Maximum price to filter by") @PathVariable BigDecimal price,
+            @Parameter(description = "Category unique identifier") @PathVariable UUID categoryId,
             @ParameterObject
             @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<ProductDTO> products = productService.getProductsByPriceAndCategoryService(price, categoryId, pageable);
@@ -97,7 +100,7 @@ public class ProductController {
     @Operation(summary = "Get products by enabled status", description = "Retrieve paginated products by enabled status (admin).")
     @GetMapping("/admin/products/enabled/{enabled}")
     public ResponseEntity<Page<ProductDTO>> getProductsByEnabledAdminController(
-            @PathVariable Boolean enabled,
+            @Parameter(description = "Enabled status (true/false)") @PathVariable Boolean enabled,
             @ParameterObject
             @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<ProductDTO> products = productService.getProductsByEnabledAdminService(enabled, pageable);
@@ -113,14 +116,17 @@ public class ProductController {
 
     @Operation(summary = "Update a product", description = "Update an existing product (admin).")
     @PutMapping("/admin/products/update/{id}")
-    public ResponseEntity<String> updateProductAdminController(@PathVariable UUID id, @Valid @RequestBody ProductDTO product) {
+    public ResponseEntity<String> updateProductAdminController(
+            @Parameter(description = "Product unique identifier") @PathVariable UUID id,
+            @Valid @RequestBody ProductDTO product) {
         productService.updateProductAdminService(id, product);
         return ResponseEntity.status(HttpStatus.OK).body("Product updated successfully");
     }
 
     @Operation(summary = "Delete a product", description = "Delete a product by its unique ID (admin).")
     @DeleteMapping("/admin/products/delete/{id}")
-    public ResponseEntity<String> deleteProductAdminController(@PathVariable UUID id) {
+    public ResponseEntity<String> deleteProductAdminController(
+            @Parameter(description = "Product unique identifier") @PathVariable UUID id) {
         productService.deleteProductAdminService(id);
         return ResponseEntity.status(HttpStatus.OK).body("Product deleted successfully");
     }
