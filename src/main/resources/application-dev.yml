@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: store
+  thymeleaf:
+    cache: false
+  datasource:
+    url: jdbc:postgresql://localhost:5432/storestorage
+    username: postgres
+    password: 1234
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+server:
+    port: 8080
+springdoc:
+  swagger-ui:
+    enabled: true
+    path: /doc/ui/swagger-ui.html
+    # Sorts the endpoints inside groups by HTTP method
+    operations-sorter: method
+  api-docs:
+    path: /doc/openapi/api-docs
+  default-produces-media-type: application/json
