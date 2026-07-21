@@ -42,14 +42,4 @@ public class User {
 
     @Column(nullable = false)
     private Boolean enabled;
-
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    private Cart cart;
-
-    @OneToMany(mappedBy = "user")
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    private List<Order> orders;
 }

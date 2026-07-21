@@ -1,6 +1,7 @@
 package com.martinmsq.store.models;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -22,20 +23,26 @@ public class Order {
     @Column(name = "order_id", updatable = false, nullable = false)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "users_id", nullable = false)
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    private User user;
+    @NotBlank
+    @Column(nullable = false)
+    private String customerName;
+
+    @NotBlank
+    @Column(nullable = false)
+    private String customerEmail;
+
+    @NotBlank
+    @Column(nullable = false)
+    private String customerPhone;
+
+    // MERCADO PAGO
+    
+    private String mpPaymentId;
+    private String mpPaymentStatus;
 
     @NotNull
     @Column(nullable = false)
     private BigDecimal total;
-
-    @NotNull
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private OrderStatus status;
 
     @CreationTimestamp
     @Column(nullable = false)

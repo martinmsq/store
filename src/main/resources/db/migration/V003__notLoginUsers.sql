@@ -1,0 +1,12 @@
+ALTER TABLE IF EXISTS orders
+    ADD COLUMN customer_email VARCHAR(255) NOT NULL DEFAULT 'unknown@example.com',
+    ADD COLUMN customer_name VARCHAR(255) NOT NULL DEFAULT 'Unknown',
+    ADD COLUMN customer_phone VARCHAR(255) NOT NULL DEFAULT '0000000000',
+    ADD COLUMN mp_payment_id VARCHAR(255),
+    ADD COLUMN mp_payment_status VARCHAR(255);
+
+ALTER TABLE orders DROP COLUMN users_id CASCADE;
+ALTER TABLE orders DROP COLUMN status CASCADE;
+
+DROP TABLE IF EXISTS public.cart_item CASCADE;
+DROP TABLE IF EXISTS public.cart CASCADE;
