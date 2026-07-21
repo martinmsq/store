@@ -19,7 +19,7 @@ public class Cart {
     private UUID id;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "users_id", unique = true)
+    @JoinColumn(name = "users_id", unique = true, nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private User user;

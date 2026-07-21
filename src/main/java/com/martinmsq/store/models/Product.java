@@ -37,7 +37,10 @@ public class Product {
     @Embedded
     private Dimensions dimensions;
 
+    @NotNull
+    @Column(nullable = false)
     private Integer stock;
+
     private String thumbnailUrl;
     private String fileUrl;
     private Long fileSize;
