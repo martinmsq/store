@@ -11,5 +11,5 @@ public record CartItemDTO(
         @Positive
         Integer quantity,
         @NotNull
-        ProductDTO product
+        UUID productId
 ) {}

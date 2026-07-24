@@ -15,7 +15,7 @@ public class OrderItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "orderItem_id", updatable = false, nullable = false)
+    @Column(name = "order_item_id", updatable = false, nullable = false)
     private UUID id;
 
     @NotNull

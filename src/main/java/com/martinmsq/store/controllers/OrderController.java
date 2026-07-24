@@ -1,11 +1,13 @@
 package com.martinmsq.store.controllers;
 
 import com.martinmsq.store.DTO.OrderDTO;
-import com.martinmsq.store.models.OrderStatus;
+import com.martinmsq.store.DTO.RequestOrderDTO;
+import com.martinmsq.store.DTO.ResponseOrderDTO;
 import com.martinmsq.store.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
@@ -32,19 +34,17 @@ public class OrderController {
     //USER ENDPOINTS
     
     @Operation(summary = "Create an order", description = "Create a new order for a user.")
-    @PostMapping("/orders/user/{userId}")
-    public ResponseEntity<OrderDTO> createOrderController(
-            @Parameter(description = "User unique identifier") @PathVariable UUID userId) {
-        OrderDTO order = orderService.createOrderService(userId);
+    @PostMapping("/orders/user/request")
+    public ResponseEntity<ResponseOrderDTO> createOrderController(
+            @Parameter(description = "Request order") @Valid @RequestBody RequestOrderDTO request) {
+        ResponseOrderDTO order = orderService.createOrderService(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(order);
     }
 
-    @Operation(summary = "Cancel an order", description = "Cancel an existing order by its ID.")
-    @PutMapping("/orders/cancel/{id}")
-    public ResponseEntity<String> cancelOrderController(
-            @Parameter(description = "Order unique identifier") @PathVariable UUID id) {
-        orderService.cancelOrderService(id);
-        return ResponseEntity.status(HttpStatus.OK).body("Order has been canceled.");
+    @PostMapping("/orders/payment/validate")
+    public ResponseEntity<String> validatePaymentWebhookController() {
+        orderService.validatePaymentWebhookService();
+        return ResponseEntity.status(HttpStatus.OK).body("success");
     }
 
     //ADMIN ENDPOINTS
@@ -55,26 +55,6 @@ public class OrderController {
             @Parameter(description = "Order unique identifier") @PathVariable UUID id) {
         OrderDTO order = orderService.getOrderByIdAdminService(id);
         return ResponseEntity.status(HttpStatus.OK).body(order);
-    }
-
-    @Operation(summary = "Get orders by user ID", description = "Retrieve paginated orders by user ID (admin).")
-    @GetMapping("/admin/orders/user/{userId}")
-    public ResponseEntity<Page<OrderDTO>> getOrdersByUserIdAdminController(
-            @Parameter(description = "User unique identifier") @PathVariable UUID userId,
-            @ParameterObject
-            @PageableDefault(size = 5, sort = "purchasedAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        Page<OrderDTO> orders = orderService.getOrdersByUserIdAdminService(userId, pageable);
-        return ResponseEntity.status(HttpStatus.OK).body(orders);
-    }
-
-    @Operation(summary = "Get orders by username", description = "Retrieve paginated orders by username (admin).")
-    @GetMapping("/admin/orders/username/{username}")
-    public ResponseEntity<Page<OrderDTO>> getOrdersByUsernameAdminController(
-            @Parameter(description = "Username") @PathVariable String username,
-            @ParameterObject
-            @PageableDefault(size = 5, sort = "purchasedAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        Page<OrderDTO> orders = orderService.getOrdersByUsernameAdminService(username, pageable);
-        return ResponseEntity.status(HttpStatus.OK).body(orders);
     }
 
     @Operation(summary = "Get orders by total", description = "Retrieve paginated orders with total less than or equal to value (admin).")
@@ -114,14 +94,13 @@ public class OrderController {
         return ResponseEntity.status(HttpStatus.OK).body(orders);
     }
 
-    @Operation(summary = "Get orders by status", description = "Retrieve paginated orders by status (admin).")
+    @Operation(summary = "Get orders by status payment", description = "Retrieve paginated orders by status (admin).")
     @GetMapping("/admin/orders/status/{status}")
     public ResponseEntity<Page<OrderDTO>> getOrdersByStatusAdminController(
             @Parameter(description = "Order status") @PathVariable String status,
             @ParameterObject
             @PageableDefault(size = 5, sort = "purchasedAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        OrderStatus orderStatus = OrderStatus.valueOf(status);
-        Page<OrderDTO> orders = orderService.getOrdersByStatusAdminService(orderStatus, pageable);
+        Page<OrderDTO> orders = orderService.getOrdersByStatusAdminService(status, pageable);
         return ResponseEntity.status(HttpStatus.OK).body(orders);
     }
 }

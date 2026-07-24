@@ -3,10 +3,8 @@ package com.martinmsq.store.service;
 import com.martinmsq.store.DTO.*;
 import com.martinmsq.store.exceptions.AlreadyExistsRequestException;
 import com.martinmsq.store.exceptions.ResourceNotFoundException;
-import com.martinmsq.store.models.Cart;
 import com.martinmsq.store.models.Role;
 import com.martinmsq.store.models.User;
-import com.martinmsq.store.repo.CartRepository;
 import com.martinmsq.store.repo.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -15,7 +13,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
@@ -24,7 +21,6 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final CartRepository cartRepository;
 
     private UserDTO convertToDTO(User user) {
         return new UserDTO(
@@ -76,11 +72,6 @@ public class UserService {
         newUser.setRole(Role.USER);
         newUser.setEnabled(true);
         User savedUser = userRepository.save(newUser);
-
-        Cart cart = new Cart();
-        cart.setUser(savedUser);
-        cart.setLastUpdated(LocalDateTime.now());
-        cartRepository.save(cart);
 
         return convertToDTO(savedUser);
     }

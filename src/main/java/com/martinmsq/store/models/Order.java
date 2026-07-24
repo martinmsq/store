@@ -36,7 +36,6 @@ public class Order {
     private String customerPhone;
 
     // MERCADO PAGO
-    
     private String mpPaymentId;
     private String mpPaymentStatus;
 

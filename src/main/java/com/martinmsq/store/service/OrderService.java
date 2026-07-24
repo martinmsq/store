@@ -1,19 +1,12 @@
 package com.martinmsq.store.service;
 
-import com.martinmsq.store.DTO.CategoryDTO;
-import com.martinmsq.store.DTO.OrderDTO;
-import com.martinmsq.store.DTO.OrderItemDTO;
-import com.martinmsq.store.DTO.ProductDTO;
+import com.martinmsq.store.DTO.*;
 import com.martinmsq.store.exceptions.ResourceNotFoundException;
 import com.martinmsq.store.models.Order;
 import com.martinmsq.store.models.OrderItem;
-import com.martinmsq.store.models.OrderStatus;
 import com.martinmsq.store.models.Product;
-import com.martinmsq.store.models.Cart;
-import com.martinmsq.store.models.User;
 import com.martinmsq.store.repo.OrderRepository;
-import com.martinmsq.store.repo.CartRepository;
-import com.martinmsq.store.repo.UserRepository;
+import com.martinmsq.store.repo.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -31,8 +24,7 @@ import java.util.stream.Collectors;
 public class OrderService {
 
     private final OrderRepository orderRepository;
-    private final CartRepository cartRepository;
-    private final UserRepository userRepository;
+    private final ProductRepository productRepository;
 
     private ProductDTO convertToProductDTO(Product product) {
         if (product == null) return null;
@@ -69,12 +61,14 @@ public class OrderService {
                     .map(this::convertToOrderItemDTO)
                     .collect(Collectors.toList());
         }
-        UUID userId = order.getUser() != null ? order.getUser().getId() : null;
         return new OrderDTO(
                 order.getId(),
-                userId,
+                order.getCustomerName(),
+                order.getCustomerEmail(),
+                order.getCustomerPhone(),
+                order.getMpPaymentId(),
+                order.getMpPaymentStatus(),
                 order.getTotal(),
-                order.getStatus(),
                 order.getPurchasedAt(),
                 items
         );
@@ -83,33 +77,30 @@ public class OrderService {
     // USER SERVICES
 
     @Transactional
-    public OrderDTO createOrderService(UUID userId) {
-        User user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        Cart cart = cartRepository.findByUserId(userId).orElseThrow(() -> new ResourceNotFoundException("Cart not found for user: " + userId));
-
-        if (cart == null || cart.getCartItems() == null || cart.getCartItems().isEmpty()) {
-            throw new ResourceNotFoundException("Cart is empty or not found");
-        }
-
+    public ResponseOrderDTO createOrderService(RequestOrderDTO request) {
         Order order = new Order();
-        order.setUser(user);
-        order.setStatus(OrderStatus.COMPLETED);
+        order.setCustomerName(request.customerName());
+        order.setCustomerEmail(request.customerEmail());
+        order.setCustomerPhone(request.customerPhone());
+        order.setMpPaymentId(null);
+        order.setMpPaymentStatus("PENDING");
         //order.setPurchasedAt(LocalDateTime.now());
 
-        List<OrderItem> orderItems = cart.getCartItems().stream().map(cartItem -> {
-            Product product = cartItem.getProduct();
-            if (product.getStock() < cartItem.getQuantity()) {
+        List<OrderItem> orderItems = request.cartItems().stream().map(cartItem -> {
+            Product product = productRepository.findById(cartItem.productId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + cartItem.productId()));
+            if (product.getStock() < cartItem.quantity()) {
                 throw new IllegalStateException("Not enough stock for product: " + product.getTitle());
             }
 
             // Quit stock for order items
-            product.setStock(product.getStock() - cartItem.getQuantity());
+            product.setStock(product.getStock() - cartItem.quantity());
 
             OrderItem orderItem = new OrderItem();
             orderItem.setOrder(order);
-            orderItem.setProduct(cartItem.getProduct());
-            orderItem.setQuantity(cartItem.getQuantity());
-            orderItem.setPurchaseAtPrice(cartItem.getProduct().getPrice());
+            orderItem.setProduct(product);
+            orderItem.setQuantity(cartItem.quantity());
+            orderItem.setPurchaseAtPrice(product.getPrice());
             return orderItem;
         }).collect(Collectors.toList());
 
@@ -123,24 +114,22 @@ public class OrderService {
 
         Order savedOrder = orderRepository.save(order);
 
-        // Empty cart
-        cart.getCartItems().clear();
-        cart.setLastUpdated(LocalDateTime.now());
-        cartRepository.save(cart);
+        // TODO: Implement payment processing logic here (MERCADO PAGO).
+        String mpPreferenceId = "";
 
-        return convertToDTO(savedOrder);
+        return new ResponseOrderDTO(
+                savedOrder.getId(),
+                savedOrder.getCustomerName(),
+                savedOrder.getCustomerEmail(),
+                savedOrder.getCustomerPhone(),
+                mpPreferenceId,
+                savedOrder.getTotal()
+        );
     }
 
-    @Transactional
-    public void cancelOrderService(UUID id) {
-        Order order = orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order not found"));
-        
-        if (order.getStatus() == OrderStatus.CANCELLED) {
-            throw new IllegalStateException("Order is already cancelled");
-        }
-        
-        order.setStatus(OrderStatus.CANCELLED);
-        
+    public void validatePaymentWebhookService(){
+        // TODO: procesar tanto si el pago fue aceptado como si no
+        /*
         // Restore stock for cancelled order items
         if (order.getOrderItems() != null) {
             for (OrderItem item : order.getOrderItems()) {
@@ -151,8 +140,9 @@ public class OrderService {
                 product.setStock(product.getStock() + item.getQuantity());
             }
         }
-        
         orderRepository.save(order);
+         */
+
     }
 
     // ADMIN SERVICES
@@ -160,14 +150,6 @@ public class OrderService {
     public OrderDTO getOrderByIdAdminService(UUID id) {
         Order order = orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order not found"));
         return convertToDTO(order);
-    }
-
-    public Page<OrderDTO> getOrdersByUserIdAdminService(UUID userId, Pageable pageable) {
-        return orderRepository.findByUserId(userId, pageable).map(this::convertToDTO);
-    }
-
-    public Page<OrderDTO> getOrdersByUsernameAdminService(String username, Pageable pageable) {
-        return orderRepository.findByUserUsername(username, pageable).map(this::convertToDTO);
     }
 
     public Page<OrderDTO> getOrdersByTotalLessThanOrEqualAdminService(BigDecimal total, Pageable pageable) {
@@ -182,7 +164,7 @@ public class OrderService {
         return orderRepository.findByTotalLessThanEqualAndPurchasedAtBetween(total, start, end, pageable).map(this::convertToDTO);
     }
 
-    public Page<OrderDTO> getOrdersByStatusAdminService(OrderStatus status, Pageable pageable) {
-        return orderRepository.findByStatus(status, pageable).map(this::convertToDTO);
+    public Page<OrderDTO> getOrdersByStatusAdminService( String status, Pageable pageable) {
+        return orderRepository.findByMpPaymentStatus(status, pageable).map(this::convertToDTO);
     }
 }
